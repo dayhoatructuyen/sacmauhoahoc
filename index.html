@@ -1,0 +1,3122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Sắc Màu Hóa Học – Thư Viện Tự Luyện</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 50%, #f0fdf4 100%);
+      color: #0f172a;
+      min-height: 100vh;
+    }
+    .card-soft {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 1.25rem;
+      box-shadow: 0 6px 24px -6px rgba(15, 23, 42, 0.06);
+    }
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+    }
+    .safe-header {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+    .safe-chem-fab {
+      right: max(1rem, calc(env(safe-area-inset-right) + 0.75rem));
+      bottom: max(1rem, calc(env(safe-area-inset-bottom) + 0.75rem));
+    }
+    .tabs-scroll-mobile {
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
+    }
+  </style>
+</head>
+<body class="pb-16">
+
+  <!-- HEADER ĐIỀU HƯỚNG -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm safe-header">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left">
+        <span class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-600 to-teal-500 text-white font-black flex items-center justify-center text-lg shadow">🧪</span>
+        <div>
+          <div class="font-black text-sm md:text-base tracking-tight text-slate-900">SẮC MÀU HÓA HỌC</div>
+          <div id="hdrSchoolLabel" class="text-[11px] font-semibold text-cyan-700">Thư viện tự luyện • Khối 10 – 11 – 12</div>
+        </div>
+      </button>
+
+      <nav id="mainTopNav" class="flex flex-wrap items-center gap-1.5 text-xs font-extrabold min-w-0 max-w-full">
+        <button onclick="navigateTo('home')" id="nav_home" class="px-3 py-2 rounded-xl bg-sky-600 text-white">🏠 Trang chủ</button>
+        <button onclick="navigateTo('guide')" id="nav_guide" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📖 Hướng dẫn</button>
+        <button onclick="navigateTo('feedback')" id="nav_feedback" class="px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">💬 Ý kiến - Phản hồi</button>
+        <button onclick="openGradeView('10')" id="nav_g10" data-protected="1" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-900 border border-sky-200 hover:bg-sky-100">Hóa học 10</button>
+        <button onclick="openGradeView('11')" id="nav_g11" data-protected="1" class="px-3 py-2 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100">Hóa học 11</button>
+        <button onclick="openGradeView('12')" id="nav_g12" data-protected="1" class="px-3 py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100">Hóa học 12</button>
+        <button onclick="navigateTo('games')" id="nav_games" data-protected="1" class="px-3 py-2 rounded-xl bg-purple-50 text-purple-900 border border-purple-200 hover:bg-purple-100">🎮 Giải trí</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <div id="studentBadgeBox" class="hidden items-center gap-2 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs">
+          <span>🎓</span>
+          <b id="studentBadgeText" class="text-emerald-950"></b>
+          <button onclick="logoutStudent()" class="text-rose-600 font-bold hover:underline">Thoát</button>
+        </div>
+        <button onclick="openStudentLoginModal()" id="btnOpenStudentLogin" class="px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold shadow-sm">
+          🎓 HS Đăng nhập
+        </button>
+        <button onclick="openTeacherLoginModal()" id="btnTeacherMode" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-sm">
+          ⚙️ GV Quản trị
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 mt-6 space-y-6">
+
+    <!-- 1. TRANG CHỦ (MỞ LÊN LUÔN Ở ĐÂY + BẮT BUỘC ĐĂNG NHẬP ĐỂ MỞ TRANG KHÁC + THỐNG KÊ) -->
+    <section id="view_home" class="space-y-6">
+      <div class="card-soft overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-800 via-cyan-700 to-teal-700 text-white p-8 md:p-10 text-center space-y-3">
+          <div id="homeSchoolTitle" class="text-xs md:text-sm font-extrabold uppercase tracking-widest text-amber-300">TRƯỜNG THPT – TỔ HÓA HỌC</div>
+          <h1 id="homeMainTitle" class="text-2xl md:text-4xl font-black">THƯ VIỆN TỰ LUYỆN HÓA HỌC</h1>
+          <p id="homeSloganText" class="text-xs md:text-sm text-cyan-100 italic">Học đúng kiến thức – Luyện tập mỗi ngày – Tiến bộ từng bước</p>
+
+          <!-- Khung nhắc đăng nhập cho học sinh nếu chưa đăng nhập -->
+          <div id="homeAuthGateBanner" class="max-w-xl mx-auto mt-4 p-4 rounded-2xl bg-white/15 backdrop-blur border border-white/30 text-center space-y-2.5">
+            <div id="homeGateBannerText" class="text-xs md:text-sm font-bold text-white">🔒 Học sinh vui lòng đăng nhập Họ tên &amp; Lớp để mở khóa toàn bộ bài học, kho link luyện tập, góc giải trí và mục góp ý.</div>
+            <button onclick="openStudentLoginModal()" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shadow">
+              🎓 Đăng nhập Học sinh ngay
+            </button>
+          </div>
+        </div>
+
+        <!-- Mục 6: Thống kê số lượt truy cập & lượt làm bài -->
+        <div class="px-6 md:px-8 pt-6">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200 text-center">
+              <div class="text-[11px] font-extrabold text-sky-700 uppercase">👁️ Lượt truy cập</div>
+              <div id="statVisitsCount" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center">
+              <div class="text-[11px] font-extrabold text-emerald-700 uppercase">✍️ Lượt làm bài / luyện tập</div>
+              <div id="statPracticeCount" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-center">
+              <div class="text-[11px] font-extrabold text-amber-800 uppercase">📚 Tổng số bài học</div>
+              <div id="statLessonsCount" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+            <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-center">
+              <div class="text-[11px] font-extrabold text-purple-800 uppercase">💬 Ý kiến &amp; Góp ý</div>
+              <div id="statFeedbackCount" class="text-2xl font-black text-slate-900 mt-1">0</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6 md:p-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div onclick="openGradeView('10')" class="cursor-pointer p-5 rounded-2xl bg-sky-50 border border-sky-200 hover:border-sky-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-sky-700 uppercase">Chương trình GDPT 2018</span>
+              <span class="lock-badge text-xs">🔒</span>
+            </div>
+            <div class="text-lg font-black text-slate-900 mt-1">Hóa học 10</div>
+            <p id="homeCardDesc10" class="text-xs text-slate-600 mt-1">Cấu tạo nguyên tử, Bảng tuần hoàn, Liên kết hóa học, Phản ứng oxi hóa - khử, Năng lượng hóa học...</p>
+          </div>
+          <div onclick="openGradeView('11')" class="cursor-pointer p-5 rounded-2xl bg-emerald-50 border border-emerald-200 hover:border-emerald-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-emerald-700 uppercase">Chương trình GDPT 2018</span>
+              <span class="lock-badge text-xs">🔒</span>
+            </div>
+            <div class="text-lg font-black text-slate-900 mt-1">Hóa học 11</div>
+            <p id="homeCardDesc11" class="text-xs text-slate-600 mt-1">Cân bằng hóa học, Nitrogen &amp; Sulfur, Đại cương hóa học hữu cơ, Hydrocarbon, Dẫn xuất...</p>
+          </div>
+          <div onclick="openGradeView('12')" class="cursor-pointer p-5 rounded-2xl bg-amber-50 border border-amber-200 hover:border-amber-400 transition">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-extrabold text-amber-800 uppercase">Chương trình GDPT 2018</span>
+              <span class="lock-badge text-xs">🔒</span>
+            </div>
+            <div class="text-lg font-black text-slate-900 mt-1">Hóa học 12</div>
+            <p id="homeCardDesc12" class="text-xs text-slate-600 mt-1">Ester - Lipid, Carbohydrate, Hợp chất chứa nitrogen, Polymer, Pin điện &amp; Điện phân, Kim loại...</p>
+          </div>
+        </div>
+      </div>
+        <div id="customHomeTabsGrid" class="px-6 md:px-8 pb-8 grid grid-cols-1 md:grid-cols-3 gap-5 hidden"></div>
+      </div>
+    </section>
+
+    <!-- HƯỚNG DẪN -->
+    <section id="view_guide" class="hidden space-y-4">
+      <div class="card-soft p-6 md:p-8 space-y-4">
+        <h2 class="text-xl md:text-2xl font-black text-slate-900">📖 Hướng Dẫn Sử Dụng Thư Viện Tự Luyện</h2>
+        <div id="guideAccordionList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- MÔN / KHỐI 10 - 11 - 12 -->
+    <section id="view_grade" class="hidden space-y-6">
+      <div class="card-soft p-6 md:p-8 space-y-6">
+        <div class="space-y-4 border-b border-slate-200 pb-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-extrabold uppercase px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-900">Chương trình Hóa học</span>
+              <h2 id="gradeViewTitle" class="text-2xl font-black text-slate-900 mt-2">Hóa học 10</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="gradeSearchInput" oninput="renderGradeCurriculum(activeGrade)" placeholder="🔍 Tìm nhanh tên bài, chương, từ khóa..." class="w-64 sm:w-72 px-3.5 py-2 text-xs font-semibold border border-slate-300 rounded-xl bg-slate-50 focus:bg-white focus:outline-none focus:border-cyan-600">
+            </div>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold text-slate-700">Tiến độ hoàn thành khối này: <b id="gradeProgressLabel" class="text-emerald-700">0/0 bài (0%)</b></span>
+            <div class="flex-1 max-w-md bg-slate-200 h-2.5 rounded-full overflow-hidden">
+              <div id="gradeProgressBar" class="bg-gradient-to-r from-cyan-500 to-emerald-500 h-full w-0 transition-all duration-300"></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2" id="chapterQuickButtons"></div>
+        </div>
+
+        <div id="chaptersContainer" class="space-y-6"></div>
+      </div>
+    </section>
+
+    <!-- MỤC 4: GIẢI TRÍ (CÓ ẢNH TRÒ CHƠI) -->
+    <section id="view_games" class="hidden space-y-6">
+      <div class="card-soft p-6 md:p-8 space-y-5">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">🎮 Góc Giải Trí &amp; Thí Nghiệm Tương Tác</h2>
+          <p class="text-xs md:text-sm text-slate-600 mt-1">Vừa chơi vừa củng cố kiến thức Hóa học thực tiễn.</p>
+        </div>
+        <div id="gamesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+      </div>
+    </section>
+
+    <!-- MỤC 2 & 5: Ý KIẾN - PHẢN HỒI (UP ẢNH / FILE WORD, EXCEL, PDF + TIM/LIKE/UNLIKE + XUẤT FILE) -->
+    <section id="view_feedback" class="hidden space-y-6">
+      <div class="card-soft p-6 md:p-8 space-y-6">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900">💬 Ý Kiến - Phản Hồi</h2>
+          <p class="text-xs md:text-sm text-slate-600 mt-1">Học sinh chọn Môn/Khối, Chương, Bài/Chất, có thể đính kèm ảnh hoặc tệp Word/Excel/PDF.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label id="fbLblGrade" class="block text-xs font-extrabold text-slate-700 mb-1">Chọn môn / khối *</label>
+            <select id="fbGradeSelect" onchange="populateFbChapters()" class="w-full p-2.5 text-xs border border-slate-300 rounded-xl bg-white font-bold">
+              <option value="">-- Chọn Hóa 10, 11 hoặc 12 --</option>
+              <option value="10">Hóa học 10</option>
+              <option value="11">Hóa học 11</option>
+              <option value="12">Hóa học 12</option>
+            </select>
+          </div>
+          <div>
+            <label id="fbLblChapter" class="block text-xs font-extrabold text-slate-700 mb-1">Chọn chương *</label>
+            <select id="fbChapterSelect" onchange="populateFbLessons()" class="w-full p-2.5 text-xs border border-slate-300 rounded-xl bg-white">
+              <option value="">-- Chọn chương --</option>
+            </select>
+          </div>
+          <div>
+            <label id="fbLblLesson" class="block text-xs font-extrabold text-slate-700 mb-1">Chọn bài / chất *</label>
+            <select id="fbLessonSelect" class="w-full p-2.5 text-xs border border-slate-300 rounded-xl bg-white">
+              <option value="">-- Chọn bài hoặc chất --</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label id="fbLblContent" class="block text-xs font-extrabold text-slate-700">Nội dung góp ý / câu hỏi *</label>
+          <textarea id="fbContentInput" onpaste="handleFbPasteImage(event)" rows="4" placeholder="Nhập nội dung góp ý / câu hỏi (có thể dán trực tiếp ảnh chụp màn hình Ctrl+V vào đây)..." class="w-full p-3 text-xs border border-slate-300 rounded-xl"></textarea>
+          <div id="fbCustomLabelsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+          <!-- Đính kèm ảnh hoặc file Word, Excel, PDF -->
+          <div class="flex flex-wrap items-center gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
+            <label class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold cursor-pointer">
+              🖼️ Đính kèm Ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="handleFbAttachment(event, 'image')">
+            </label>
+            <label class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">
+              📎 Đính kèm File (Word, Excel, PDF)
+              <input type="file" accept=".doc,.docx,.xls,.xlsx,.pdf,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" class="hidden" onchange="handleFbAttachment(event, 'file')">
+            </label>
+            <span id="fbAttachmentStatus" class="text-xs font-semibold text-slate-600">Chưa có tệp/ảnh đính kèm</span>
+            <button id="fbClearAttachBtn" onclick="clearFbAttachment()" class="hidden px-2 py-1 rounded bg-rose-100 text-rose-700 text-xs font-bold">✕ Gỡ bỏ</button>
+          </div>
+        </div>
+
+        <button onclick="submitFeedbackItem()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold shadow">
+          Gửi góp ý
+        </button>
+
+        <div class="pt-4 border-t border-slate-200 space-y-3">
+          <h3 class="text-base font-black text-slate-900">Các ý kiến đóng góp / câu hỏi (<span id="fbCountLabel">0</span>)</h3>
+          <div id="feedbackListContainer" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KHU QUẢN TRỊ GIÁO VIÊN (CHIA TAB ĐẦY ĐỦ: HƯỚNG DẪN, GÓP Ý, LỚP 10, 11, 12, GIẢI TRÍ, LIÊN HỆ) -->
+    <section id="view_admin" class="hidden space-y-6">
+      <div class="card-soft p-6 md:p-8 space-y-6 border-2 border-cyan-500">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div>
+            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-900 text-white">CHẾ ĐỘ GIÁO VIÊN (ĐANG KHÓA RỜI KHI CHƯA BẤM THOÁT GV)</span>
+            <h2 class="text-xl md:text-2xl font-black text-slate-900 mt-1.5">Quản Trị Toàn Bộ Nội Dung Hệ Thống</h2>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="previewAsStudentFromAdmin()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">👁️ Xem thử giao diện HS</button>
+            <button onclick="resetToFullDefaultCurriculum()" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-extrabold">🔄 Nạp đủ chương bài chuẩn</button>
+            <button onclick="exportLibraryJson()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">💾 Sao lưu (.json)</button>
+            <label class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold cursor-pointer">
+              📂 Khôi phục (.json)
+              <input type="file" accept=".json" class="hidden" onchange="importLibraryJson(event)">
+            </label>
+            <button onclick="logoutTeacher()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow">🚪 Thoát GV</button>
+          </div>
+        </div>
+
+        <!-- Thống kê nhanh trong Quản trị GV -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-xs">
+          <div><span class="text-slate-500 font-bold">Tổng lượt truy cập:</span> <b id="admStatVisits" class="text-sky-700 text-sm">0</b></div>
+          <div><span class="text-slate-500 font-bold">Tổng lượt làm bài:</span> <b id="admStatPractice" class="text-emerald-700 text-sm">0</b></div>
+          <div>
+            <button onclick="resetPortalStats()" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">Đặt lại bộ đếm</button>
+          </div>
+          <div>
+            <button onclick="exportFeedbackToExcel()" class="px-2.5 py-1 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold">Xuất Excel Góp ý</button>
+          </div>
+        </div>
+
+        <!-- Thanh Tab nội bộ của Quản trị GV -->
+        <div id="admSubTabsBar" class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3 text-xs font-extrabold overflow-x-auto tabs-scroll-mobile">
+          <button type="button" onclick="switchAdminSubTab('g10')" id="admSubBtn_g10" class="px-3.5 py-2 rounded-xl bg-cyan-600 text-white">📘 Lớp 10</button>
+          <button type="button" onclick="switchAdminSubTab('g11')" id="admSubBtn_g11" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📗 Lớp 11</button>
+          <button type="button" onclick="switchAdminSubTab('g12')" id="admSubBtn_g12" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📙 Lớp 12</button>
+          <button type="button" id="admAddCustomTabBtn" onclick="addCustomGradeTab()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-extrabold">+ Thêm tab</button>
+          <button type="button" onclick="switchAdminSubTab('guide')" id="admSubBtn_guide" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📖 Hướng dẫn</button>
+          <button type="button" onclick="switchAdminSubTab('feedback')" id="admSubBtn_feedback" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">💬 Góp ý</button>
+          <button type="button" onclick="switchAdminSubTab('games')" id="admSubBtn_games" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">🎮 Giải trí</button>
+          <button type="button" onclick="switchAdminSubTab('contact')" id="admSubBtn_contact" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📞 Liên hệ</button>
+          <button type="button" onclick="switchAdminSubTab('progress')" id="admSubBtn_progress" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">📊 Tiến độ HS</button>
+          <button type="button" onclick="switchAdminSubTab('cloud')" id="admSubBtn_cloud" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">☁️ Đồng bộ Cloud</button>
+          <button type="button" onclick="switchAdminSubTab('home')" id="admSubBtn_home" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">🏠 Trang chủ</button>
+          <button type="button" onclick="switchAdminSubTab('security')" id="admSubBtn_security" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200">🔑 Đổi mã PIN</button>
+        </div>
+
+        <!-- TAB QUẢN TRỊ NỘI DUNG TRANG CHỦ -->
+        <div id="admPanel_home" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-900">🏠 Chỉnh sửa nội dung Trang chủ</h3>
+            <button type="button" onclick="resetHomeContentDefaults()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">🔄 Khôi phục mặc định Trang chủ</button>
+          </div>
+          <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">Dòng tên trường / tổ chuyên môn</label>
+                <input type="text" id="admHomeSchoolName" oninput="updateHomeContentField('schoolName', this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-bold">
+              </div>
+              <div>
+                <label class="block font-extrabold text-slate-700 mb-1">Dòng phụ dưới logo header</label>
+                <input type="text" id="admHomeHeaderSub" oninput="updateHomeContentField('headerSubLabel', this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-semibold">
+              </div>
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Tiêu đề chính của Trang chủ</label>
+              <input type="text" id="admHomeMainTitle" oninput="updateHomeContentField('mainTitle', this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-black">
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Khẩu hiệu / Slogan</label>
+              <input type="text" id="admHomeSlogan" oninput="updateHomeContentField('slogan', this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-semibold italic">
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Lời nhắc đăng nhập cho học sinh</label>
+              <input type="text" id="admHomeGateBanner" oninput="updateHomeContentField('gateBannerText', this.value)" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-semibold">
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <div>
+                <label class="block font-extrabold text-sky-800 mb-1">Mô tả thẻ Hóa học 10</label>
+                <textarea rows="2" id="admHomeDesc10" oninput="updateHomeContentField('desc10', this.value)" class="w-full p-2 border border-slate-300 rounded-xl bg-white"></textarea>
+              </div>
+              <div>
+                <label class="block font-extrabold text-emerald-800 mb-1">Mô tả thẻ Hóa học 11</label>
+                <textarea rows="2" id="admHomeDesc11" oninput="updateHomeContentField('desc11', this.value)" class="w-full p-2 border border-slate-300 rounded-xl bg-white"></textarea>
+              </div>
+              <div>
+                <label class="block font-extrabold text-amber-800 mb-1">Mô tả thẻ Hóa học 12</label>
+                <textarea rows="2" id="admHomeDesc12" oninput="updateHomeContentField('desc12', this.value)" class="w-full p-2 border border-slate-300 rounded-xl bg-white"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB QUẢN TRỊ CHƯƠNG BÀI (DÙNG CHUNG CHO LỚP 10 / 11 / 12) -->
+        <div id="admPanel_curriculum" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+            <div class="flex items-center gap-2">
+              <div id="admCurriculumGradeHeading" class="text-sm font-black text-cyan-900">Đang sửa chương trình: Hóa học 10</div>
+              <input type="hidden" id="admGradeSelect" value="10">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="saveCurriculumChangesNow(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">💾 Lưu thay đổi</button>
+              <button type="button" onclick="exportSingleGradeJson()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-extrabold">💾 Xuất riêng khối này</button>
+              <label class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-extrabold cursor-pointer">
+                📂 Nhập riêng khối này
+                <input type="file" accept=".json" class="hidden" onchange="importSingleGradeJson(event)">
+              </label>
+              <button type="button" onclick="addChapterToGrade()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold">
+                ➕ Thêm chương mới
+              </button>
+              <button type="button" id="admDeleteCurrentCustomTabBtn" onclick="deleteCurrentCustomGradeTab()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">
+                🗑️ Xóa tab này
+              </button>
+            </div>
+          </div>
+          <div id="adminChaptersEditor" class="space-y-5"></div>
+        </div>
+
+        <!-- TAB QUẢN TRỊ HƯỚNG DẪN -->
+        <div id="admPanel_guide" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-black text-slate-900">📖 Chỉnh sửa nội dung Hướng dẫn sử dụng</h3>
+            <button type="button" onclick="addGuideItem()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-extrabold">+ Thêm mục hướng dẫn</button>
+          </div>
+          <div id="adminGuideEditor" class="space-y-3"></div>
+        </div>
+
+        <!-- TAB QUẢN TRỊ GÓP Ý -->
+        <div id="admPanel_feedback" class="hidden space-y-4">
+          <div class="p-4 rounded-2xl bg-sky-50/70 border border-sky-200 space-y-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-black text-sky-950">⚙️ Cấu hình nhãn &amp; trường bắt buộc của mục Ý kiến - Phản hồi</div>
+              <button type="button" onclick="addCustomFeedbackLabel()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold">+ Thêm nhãn</button>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div id="cfgBoxGrade" class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" id="cfgLblGrade" oninput="updateFbConfig('labelGrade', this.value)" class="flex-1 p-1.5 border border-slate-300 rounded font-bold" placeholder="Nhãn Môn/Khối">
+                  <button type="button" onclick="toggleStandardFeedbackField('grade')" title="Ẩn/hiện trường này" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">✕</button>
+                </div>
+                <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cfgReqGrade" onchange="updateFbConfig('requireGrade', this.checked)"> Bắt buộc nhập</label>
+              </div>
+              <div id="cfgBoxChapter" class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" id="cfgLblChapter" oninput="updateFbConfig('labelChapter', this.value)" class="flex-1 p-1.5 border border-slate-300 rounded font-bold" placeholder="Nhãn Chương">
+                  <button type="button" onclick="toggleStandardFeedbackField('chapter')" title="Ẩn/hiện trường này" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">✕</button>
+                </div>
+                <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cfgReqChapter" onchange="updateFbConfig('requireChapter', this.checked)"> Bắt buộc nhập</label>
+              </div>
+              <div id="cfgBoxLesson" class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" id="cfgLblLesson" oninput="updateFbConfig('labelLesson', this.value)" class="flex-1 p-1.5 border border-slate-300 rounded font-bold" placeholder="Nhãn Bài/Chất">
+                  <button type="button" onclick="toggleStandardFeedbackField('lesson')" title="Ẩn/hiện trường này" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">✕</button>
+                </div>
+                <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cfgReqLesson" onchange="updateFbConfig('requireLesson', this.checked)"> Bắt buộc nhập</label>
+              </div>
+              <div id="cfgBoxContent" class="bg-white p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
+                  <input type="text" id="cfgLblContent" oninput="updateFbConfig('labelContent', this.value)" class="flex-1 p-1.5 border border-slate-300 rounded font-bold" placeholder="Nhãn Nội dung">
+                  <button type="button" onclick="toggleStandardFeedbackField('content')" title="Ẩn/hiện trường này" class="px-2 py-1 rounded bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold">✕</button>
+                </div>
+                <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" id="cfgReqContent" onchange="updateFbConfig('requireContent', this.checked)"> Bắt buộc nhập</label>
+              </div>
+            </div>
+            <div id="admCustomFeedbackLabelsList" class="space-y-2 pt-1"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-900">💬 Phản hồi ý kiến của học sinh &amp; Xuất file</h3>
+            <div class="flex gap-2">
+              <button type="button" onclick="exportFeedbackToExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">📊 Xuất Excel</button>
+              <button type="button" onclick="exportFeedbackToWord()" class="px-3 py-1.5 rounded-xl bg-sky-700 text-white text-xs font-extrabold">📄 Xuất Word</button>
+            </div>
+          </div>
+          <div id="adminFeedbackEditor" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TAB QUẢN TRỊ GIẢI TRÍ -->
+        <div id="admPanel_games" class="hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-black text-slate-900">🎮 Quản lý mục Giải trí (Thêm ảnh &amp; link trò chơi)</h3>
+            <button type="button" onclick="addGameItem()" class="px-3.5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold">+ Thêm trò chơi / link</button>
+          </div>
+          <div id="adminGamesEditor" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+
+        <!-- TAB QUẢN TRỊ LIÊN HỆ -->
+        <div id="admPanel_contact" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-black text-slate-900">📞 Chỉnh sửa, thêm hoặc xóa các mục Liên hệ</h3>
+            <button type="button" onclick="addContactItem()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-extrabold">+ Thêm mục liên hệ</button>
+          </div>
+          <div id="adminContactItemsEditor" class="space-y-3 text-xs"></div>
+        </div>
+
+        <!-- TAB THEO DÕI TIẾN ĐỘ HỌC SINH -->
+        <div id="admPanel_progress" class="hidden space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-black text-slate-900">📊 Thống Kê Tiến Độ Học Tập Của Học Sinh</h3>
+              <p class="text-xs text-slate-500">Ghi nhận danh sách học sinh đã đăng nhập và số bài học đã đánh dấu hoàn thành.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+              <input type="text" id="admProgressSearchInput" oninput="renderAdminStudentProgress()" placeholder="🔍 Lọc theo tên hoặc lớp (VD: 12/2)..." class="flex-1 sm:w-56 px-3 py-1.5 text-xs font-semibold border border-slate-300 rounded-xl bg-white">
+              <button type="button" onclick="clearAllStudentProgress()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-extrabold">🗑️ Xóa tất cả</button>
+              <button type="button" onclick="exportStudentProgressExcel()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">📊 Xuất Excel Tiến độ</button>
+            </div>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-2xl bg-white">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-extrabold border-b border-slate-200">
+                  <th class="p-3">STT</th>
+                  <th class="p-3">Họ và tên</th>
+                  <th class="p-3">Lớp</th>
+                  <th class="p-3 text-center">Số bài đã học</th>
+                  <th class="p-3">Cập nhật gần nhất</th>
+                  <th class="p-3 text-center">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admStudentProgressBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB ĐỒNG BỘ ĐA THIẾT BỊ (GOOGLE APPS SCRIPT) -->
+        <div id="admPanel_cloud" class="hidden space-y-4">
+          <h3 class="text-base font-black text-slate-900">☁️ Đồng Bộ Dữ Liệu Đa Thiết Bị Qua Google Sheets / Apps Script</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Dán đường dẫn Web App (kết thúc bằng <code>/exec</code>) từ Google Apps Script để toàn bộ học sinh trên điện thoại và máy tính khác nhau tự động tải chung nội dung chương bài, trò chơi và ý kiến phản hồi.
+          </p>
+          <div class="bg-sky-50/70 p-4 rounded-2xl border border-sky-200 space-y-3 text-xs">
+            <label class="block font-extrabold text-sky-950">URL Web App Google Apps Script (/exec):</label>
+            <div class="flex flex-wrap gap-2">
+              <input type="text" id="admCloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="flex-1 min-w-[240px] p-2.5 border border-slate-300 rounded-xl bg-white font-mono">
+              <button type="button" onclick="saveAndPushCloudData()" class="px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold shadow">☁️ Lưu &amp; Đẩy lên Cloud</button>
+              <button type="button" onclick="pullCloudDataNow(true)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold shadow">⬇️ Tải từ Cloud về</button>
+            </div>
+            <div class="pt-2">
+              <button type="button" onclick="copyPortalAppsScriptCode()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold">📋 Sao chép mã Code.gs chuẩn cho Google Sheets</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB ĐỔI MÃ PIN QUẢN TRỊ -->
+        <div id="admPanel_security" class="hidden space-y-4">
+          <h3 class="text-base font-black text-slate-900">🔑 Đổi Mã PIN Quản Trị Giáo Viên</h3>
+          <div class="max-w-lg bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-3 text-xs">
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Mã PIN hiện tại *</label>
+              <input type="password" id="admOldPinInput" placeholder="Nhập mã PIN hiện tại..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Mã PIN mới *</label>
+              <input type="password" id="admNewPinInput" placeholder="Nhập mã PIN mới (tối thiểu 4 ký tự)..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-mono font-bold">
+            </div>
+            <div>
+              <label class="block font-extrabold text-slate-700 mb-1">Xác nhận mã PIN mới *</label>
+              <input type="password" id="admConfirmPinInput" onkeydown="if(event.key==='Enter') changeTeacherPin()" placeholder="Nhập lại mã PIN mới..." class="w-full p-2.5 border border-slate-300 rounded-xl bg-white font-mono font-bold">
+            </div>
+            <button type="button" onclick="changeTeacherPin()" class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-extrabold shadow">
+              💾 Lưu mã PIN mới
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- PHẦN LIÊN HỆ -->
+  <footer class="max-w-7xl mx-auto px-4 mt-8">
+    <div class="card-soft p-6 md:p-8 border-t-4 border-t-rose-500">
+      <div class="text-lg md:text-xl font-black text-red-600 mb-3">Liên hệ:</div>
+      <div id="footerContactBox" class="space-y-2.5 pl-2 md:pl-6 text-sm md:text-base font-extrabold">
+        <div class="flex items-center gap-2 text-blue-700">
+          <span>Điện thoại:</span>
+          <span>📞</span>
+          <a id="cntPhoneLink" href="tel:0905041515" class="hover:underline">0905041515</a>
+        </div>
+        <div class="flex items-center gap-2 text-teal-700">
+          <span>Email:</span>
+          <span>📩</span>
+          <a id="cntEmailLink" href="mailto:dayhoatructuyen@gmail.com" class="hover:underline">dayhoatructuyen@gmail.com</a>
+        </div>
+        <div class="flex items-center gap-2 text-green-600">
+          <span>Zalo:</span>
+          <span>💬</span>
+          <a id="cntZaloLink" href="https://zalo.me/0905041515" target="_blank" rel="noopener" class="hover:underline">0905041515</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL ĐĂNG NHẬP HỌC SINH -->
+  <div id="studentLoginModal" class="fixed inset-0 z-50 bg-slate-950/70 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-black text-slate-900">🎓 Đăng Nhập Học Sinh</h3>
+      <p class="text-xs text-slate-500">Vui lòng nhập thông tin để mở khóa các trang học tập và lưu tiến độ.</p>
+      <input type="text" id="stuNameInput" placeholder="Họ và tên học sinh..." class="w-full p-3 text-xs border border-slate-300 rounded-xl font-bold">
+      <input type="text" id="stuClassInput" onkeydown="if(event.key==='Enter') saveStudentLogin()" placeholder="Lớp (VD: 10/5, 12/2)..." class="w-full p-3 text-xs border border-slate-300 rounded-xl font-bold">
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('studentLoginModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Đóng</button>
+        <button onclick="saveStudentLogin()" class="flex-1 py-2.5 rounded-xl bg-cyan-600 text-white text-xs font-extrabold">Vào học</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐĂNG NHẬP GIÁO VIÊN -->
+  <div id="teacherLoginModal" class="fixed inset-0 z-50 bg-slate-950/70 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
+      <h3 class="text-lg font-black text-slate-900">⚙️ Đăng Nhập Quản Trị GV</h3>
+      <p class="text-xs text-slate-500">Nhập mã PIN quản trị giáo viên để tiếp tục.</p>
+      <input type="password" id="teacherPinInput" onkeydown="if(event.key==='Enter') verifyTeacherPin()" placeholder="Nhập mật khẩu GV..." class="w-full p-3 text-xs border border-slate-300 rounded-xl text-center font-mono font-bold">
+      <div class="flex gap-2 pt-1">
+        <button onclick="closeModal('teacherLoginModal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-xs font-bold">Đóng</button>
+        <button onclick="verifyTeacherPin()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-extrabold">Mở quản trị</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "sac_mau_hoa_hoc_portal_v27";
+
+    // BẢO MẬT CỐ ĐỊNH TÊN MIỀN DAYHOATTRUCTUYEN & CHỐNG F12 / CHUỘT PHẢI / XEM NGUỒN
+    const FIXED_SECURITY_CONFIG = {
+      domainLockEnabled: true,
+      allowedDomains: ["dayhoatructuyen.github.io", "localhost", "127.0.0.1"],
+      allowLocalFile: true,
+      blockDevTools: true,
+      blockContextMenu: true
+    };
+
+    function getSecurityConfig() {
+      return FIXED_SECURITY_CONFIG;
+    }
+
+    function isCurrentDomainAllowed() {
+      const cfg = getSecurityConfig();
+      const proto = window.location.protocol;
+      if (proto === "file:") return Boolean(cfg.allowLocalFile);
+      const host = (window.location.hostname || "").toLowerCase();
+      if (!host) return false;
+      const list = cfg.allowedDomains || [];
+      return list.some(allowed => host === allowed || host.endsWith("." + allowed));
+    }
+
+    function enforceDomainLock() {
+      if (!isCurrentDomainAllowed()) {
+        document.body.innerHTML = `
+          <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;font-family:sans-serif;background:#0f172a;color:#f8fafc;text-align:center;">
+            <div style="max-width:520px;background:#1e293b;border:1px solid #334155;border-radius:20px;padding:32px;">
+              <div style="font-size:40px;margin-bottom:12px;">🔒</div>
+              <h2 style="margin:0 0 10px;font-size:20px;">Tên miền chưa được cấp phép sử dụng</h2>
+              <p style="margin:0;font-size:14px;color:#cbd5e1;line-height:1.6;">
+                Ứng dụng tự luyện Hóa học này đã được khóa tên miền xuất bản. Vui lòng truy cập đúng địa chỉ website chính thức do giáo viên cung cấp.
+              </p>
+            </div>
+          </div>
+        `;
+        throw new Error("Domain not allowed");
+      }
+    }
+
+    (function installAntiInspectGuards() {
+      if (window.__smhhAntiInspectInstalled) return;
+      window.__smhhAntiInspectInstalled = true;
+
+      document.addEventListener("contextmenu", function (e) {
+        const cfg = getSecurityConfig();
+        if (cfg.blockContextMenu && !isTeacherLoggedIn) {
+          e.preventDefault();
+        }
+      }, true);
+
+      document.addEventListener("keydown", function (e) {
+        const cfg = getSecurityConfig();
+        if (!cfg.blockDevTools || isTeacherLoggedIn) return;
+        const key = (e.key || "").toUpperCase();
+        const isF12 = e.keyCode === 123 || key === "F12";
+        const isCtrlShiftDev = (e.ctrlKey || e.metaKey) && e.shiftKey && ["I", "J", "C", "K"].includes(key);
+        const isCtrlU = (e.ctrlKey || e.metaKey) && key === "U";
+        const isCtrlS = (e.ctrlKey || e.metaKey) && key === "S";
+        if (isF12 || isCtrlShiftDev || isCtrlU || isCtrlS) {
+          e.preventDefault();
+          e.stopPropagation();
+          return false;
+        }
+      }, true);
+
+      // Phát hiện mở DevTools bằng chênh lệch kích thước khung nhìn (chỉ áp dụng khi không ở chế độ GV)
+      setInterval(function () {
+        const cfg = getSecurityConfig();
+        if (!cfg.blockDevTools || isTeacherLoggedIn) return;
+        const widthDiff = window.outerWidth - window.innerWidth;
+        const heightDiff = window.outerHeight - window.innerHeight;
+        if (widthDiff > 180 || heightDiff > 180) {
+          const appMain = document.querySelector("main");
+          if (appMain && !appMain.dataset.devGuardHidden) {
+            appMain.dataset.devGuardHidden = "1";
+            appMain.style.filter = "blur(10px)";
+            appMain.style.pointerEvents = "none";
+          }
+        } else {
+          const appMain = document.querySelector("main");
+          if (appMain && appMain.dataset.devGuardHidden) {
+            delete appMain.dataset.devGuardHidden;
+            appMain.style.filter = "";
+            appMain.style.pointerEvents = "";
+          }
+        }
+      }, 1200);
+    })();
+
+    const STUDENT_KEY = "sac_mau_hoa_hoc_student_v2";
+    const STATS_KEY = "sac_mau_hoa_hoc_stats_v2";
+    const DEFAULT_TEACHER_PIN = "2026";
+    function getTeacherPin() {
+      return String(portalData.adminPin || DEFAULT_TEACHER_PIN);
+    }
+
+    const DEFAULT_PORTAL_DATA = {
+      schoolName: "TRƯỜNG THPT – TỔ HÓA HỌC",
+      adminPin: "2026",
+      cloudSyncUrl: "",
+      customGradeTabs: [],
+      securityConfig: {
+        domainLockEnabled: true,
+        allowedDomains: ["dayhoatructuyen.github.io", "localhost", "127.0.0.1"],
+        allowLocalFile: true,
+        blockDevTools: true,
+        blockContextMenu: true
+      },
+      contact: {
+        phone: "0905041515",
+        email: "dayhoatructuyen@gmail.com",
+        zalo: "0905041515"
+      },
+      contactItems: [
+        { id: "cnt_phone", label: "Điện thoại", icon: "📞", value: "0905041515", hrefType: "tel", color: "text-blue-700" },
+        { id: "cnt_email", label: "Email", icon: "📩", value: "dayhoatructuyen@gmail.com", hrefType: "mailto", color: "text-teal-700" },
+        { id: "cnt_zalo", label: "Zalo", icon: "💬", value: "0905041515", hrefType: "zalo", color: "text-green-600" }
+      ],
+      feedbackFieldConfig: {
+        requireGrade: true,
+        requireChapter: true,
+        requireLesson: true,
+        requireContent: true,
+        labelGrade: "Chọn môn / khối",
+        labelChapter: "Chọn chương",
+        labelLesson: "Chọn bài / chất",
+        labelContent: "Nội dung góp ý / câu hỏi"
+      },
+      feedbackCustomLabels: [],
+      guides: [
+        { title: "1. Đăng nhập tài khoản học sinh", body: "Tại Trang chủ, bấm 'HS Đăng nhập' và nhập Họ tên + Lớp để mở khóa toàn bộ các chuyên đề Hóa học 10, 11, 12, Giải trí và Ý kiến - Phản hồi." },
+        { title: "2. Học bài, xem ảnh minh họa, thí nghiệm ảo PhET / YouTube", body: "Vào từng khối và chương, xem hình ảnh minh họa, mở video YouTube, mô phỏng PhET hoặc phiếu luyện tập và đánh dấu hoàn thành." },
+        { title: "3. Gửi thắc mắc kèm ảnh hoặc tệp Word/Excel/PDF", body: "Tại mục Ý kiến - Phản hồi, chọn đúng Khối – Chương – Bài, có thể dán ảnh hoặc tải file đính kèm và thả biểu tượng cảm xúc." }
+      ],
+      curriculum: {
+        "12": [
+          {
+            id: "g12_c1",
+            title: "CHƯƠNG 1. ESTER – LIPID",
+            lessons: [
+              { id: "g12_c1_b1", title: "Bài 1: Ester – Lipid", summary: "Khái niệm, danh pháp, tính chất vật lí, tính chất hóa học và ứng dụng của ester, lipid.", imageUrl: "", links: [] },
+              { id: "g12_c1_b2", title: "Bài 2: Xà phòng và chất giặt rửa", summary: "Cấu tạo, cơ chế giặt rửa, phương pháp sản xuất xà phòng và chất giặt rửa.", imageUrl: "", links: [] },
+              { id: "g12_c1_b3", title: "Bài 3: Ôn tập chương 1", summary: "Hệ thống hóa kiến thức và luyện tập Chương 1: Ester – Lipid.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c2",
+            title: "CHƯƠNG 2. CARBOHYDRATE",
+            lessons: [
+              { id: "g12_c2_b4", title: "Bài 4: Giới thiệu về carbohydrate. Glucose và fructose", summary: "Khái niệm carbohydrate; cấu tạo, tính chất hóa học và ứng dụng của glucose, fructose.", imageUrl: "", links: [] },
+              { id: "g12_c2_b5", title: "Bài 5: Saccharose và maltose", summary: "Cấu tạo, tính chất hóa học, phản ứng thủy phân và ứng dụng của saccharose, maltose.", imageUrl: "", links: [] },
+              { id: "g12_c2_b6", title: "Bài 6: Tinh bột và cellulose", summary: "Cấu trúc polymer, tính chất hóa học, phản ứng thủy phân và ứng dụng của tinh bột, cellulose.", imageUrl: "", links: [] },
+              { id: "g12_c2_b7", title: "Bài 7: Ôn tập chương 2", summary: "Hệ thống hóa kiến thức và luyện tập Chương 2: Carbohydrate.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c3",
+            title: "CHƯƠNG 3. HỢP CHẤT CHỨA NITROGEN",
+            lessons: [
+              { id: "g12_c3_b8", title: "Bài 8: Amine", summary: "Khái niệm, phân loại, danh pháp, tính base và phản ứng đặc trưng của amine.", imageUrl: "", links: [] },
+              { id: "g12_c3_b9", title: "Bài 9: Amino acid và peptide", summary: "Cấu tạo, tính chất lưỡng tính, trùng ngưng tạo peptide và phản ứng màu biuret.", imageUrl: "", links: [] },
+              { id: "g12_c3_b10", title: "Bài 10: Protein và enzyme", summary: "Cấu trúc, tính chất của protein; vai trò và đặc điểm xúc tác của enzyme.", imageUrl: "", links: [] },
+              { id: "g12_c3_b11", title: "Bài 11: Ôn tập chương 3", summary: "Hệ thống hóa kiến thức và luyện tập Chương 3: Hợp chất chứa nitrogen.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c4",
+            title: "CHƯƠNG 4. POLYMER",
+            lessons: [
+              { id: "g12_c4_b12", title: "Bài 12: Đại cương về polymer", summary: "Khái niệm, phân loại, phản ứng trùng hợp, trùng ngưng và tính chất chung của polymer.", imageUrl: "", links: [] },
+              { id: "g12_c4_b13", title: "Bài 13: Vật liệu polymer", summary: "Chất dẻo, tơ, cao su và vật liệu composite trong đời sống, sản xuất.", imageUrl: "", links: [] },
+              { id: "g12_c4_b14", title: "Bài 14: Ôn tập chương 4", summary: "Hệ thống hóa kiến thức và luyện tập Chương 4: Polymer.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c5",
+            title: "CHƯƠNG 5. PIN ĐIỆN VÀ ĐIỆN PHÂN",
+            lessons: [
+              { id: "g12_c5_b15", title: "Bài 15: Thế điện cực và nguồn điện hoá học", summary: "Cặp oxi hóa – khử, thế điện cực chuẩn, pin Galvani và các nguồn điện phổ biến.", imageUrl: "", links: [] },
+              { id: "g12_c5_b16", title: "Bài 16: Điện phân", summary: "Nguyên tắc, quá trình điện phân nóng chảy và điện phân dung dịch; ứng dụng thực tiễn.", imageUrl: "", links: [] },
+              { id: "g12_c5_b17", title: "Bài 17: Ôn tập chương 5", summary: "Hệ thống hóa kiến thức và luyện tập Chương 5: Pin điện và điện phân.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c6",
+            title: "CHƯƠNG 6. ĐẠI CƯƠNG VỀ KIM LOẠI",
+            lessons: [
+              { id: "g12_c6_b18", title: "Bài 18: Cấu tạo và liên kết trong tinh thể kim loại", summary: "Mạng tinh thể kim loại và bản chất liên kết kim loại.", imageUrl: "", links: [] },
+              { id: "g12_c6_b19", title: "Bài 19: Tính chất vật lí và tính chất hoá học của kim loại", summary: "Tính chất vật lí chung, tính khử và dãy điện hóa của kim loại.", imageUrl: "", links: [] },
+              { id: "g12_c6_b20", title: "Bài 20: Kim loại trong tự nhiên và phương pháp tách kim loại", summary: "Trạng thái tự nhiên và các phương pháp nhiệt luyện, thủy luyện, điện phân.", imageUrl: "", links: [] },
+              { id: "g12_c6_b21", title: "Bài 21: Hợp kim", summary: "Khái niệm, tính chất và ứng dụng của hợp kim.", imageUrl: "", links: [] },
+              { id: "g12_c6_b22", title: "Bài 22: Sự ăn mòn kim loại", summary: "Ăn mòn hóa học, ăn mòn điện hóa và các biện pháp chống ăn mòn kim loại.", imageUrl: "", links: [] },
+              { id: "g12_c6_b23", title: "Bài 23: Ôn tập chương 6", summary: "Hệ thống hóa kiến thức và luyện tập Chương 6: Đại cương về kim loại.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c7",
+            title: "CHƯƠNG 7. NGUYÊN TỐ NHÓM IA VÀ NHÓM IIA",
+            lessons: [
+              { id: "g12_c7_b24", title: "Bài 24: Nguyên tố nhóm IA", summary: "Kim loại kiềm, hợp chất quan trọng của sodium, potassium và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g12_c7_b25", title: "Bài 25: Nguyên tố nhóm IIA", summary: "Kim loại kiềm thổ, nước cứng và hợp chất của calcium, magnesium.", imageUrl: "", links: [] },
+              { id: "g12_c7_b26", title: "Bài 26: Ôn tập chương 7", summary: "Hệ thống hóa kiến thức và luyện tập Chương 7: Nguyên tố nhóm IA và nhóm IIA.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g12_c8",
+            title: "CHƯƠNG 8. SƠ LƯỢC VỀ DÃY KIM LOẠI CHUYỂN TIẾP THỨ NHẤT VÀ PHỨC CHẤT",
+            lessons: [
+              { id: "g12_c8_b27", title: "Bài 27: Đại cương về kim loại chuyển tiếp dãy thứ nhất", summary: "Đặc điểm cấu hình electron, tính chất và ứng dụng của kim loại chuyển tiếp dãy thứ nhất.", imageUrl: "", links: [] },
+              { id: "g12_c8_b28", title: "Bài 28: Sơ lược về phức chất", summary: "Nguyên tử trung tâm, phối tử, cầu nội và cách gọi tên phức chất.", imageUrl: "", links: [] },
+              { id: "g12_c8_b29", title: "Bài 29: Một số tính chất và ứng dụng của phức chất", summary: "Phản ứng tạo phức và ứng dụng của phức chất trong hóa học, y học, đời sống.", imageUrl: "", links: [] },
+              { id: "g12_c8_b30", title: "Bài 30: Ôn tập chương 8", summary: "Hệ thống hóa kiến thức và luyện tập Chương 8: Kim loại chuyển tiếp dãy thứ nhất và phức chất.", imageUrl: "", links: [] }
+            ]
+          }
+        ],
+        "11": [
+          {
+            id: "g11_c1",
+            title: "CHƯƠNG 1. CÂN BẰNG HOÁ HỌC",
+            lessons: [
+              { id: "g11_c1_b1", title: "Bài 1: Khái niệm về cân bằng hoá học", summary: "Phản ứng thuận nghịch, cân bằng hóa học và hằng số cân bằng KC.", imageUrl: "", links: [] },
+              { id: "g11_c1_b2", title: "Bài 2: Cân bằng trong dung dịch nước", summary: "Sự điện li, chất điện li mạnh – yếu, pH và sự thủy phân ion.", imageUrl: "", links: [] },
+              { id: "g11_c1_b3", title: "Bài 3: Ôn tập chương 1", summary: "Hệ thống hóa kiến thức và luyện tập Chương 1: Cân bằng hoá học.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g11_c2",
+            title: "CHƯƠNG 2. NITROGEN – SULFUR",
+            lessons: [
+              { id: "g11_c2_b4", title: "Bài 4: Nitrogen", summary: "Cấu tạo phân tử N₂, tính chất vật lí, tính chất hóa học và ứng dụng của nitrogen.", imageUrl: "", links: [] },
+              { id: "g11_c2_b5", title: "Bài 5: Ammonia · Muối ammonium", summary: "Tính chất của NH₃, ion ammonium và nhận biết muối ammonium.", imageUrl: "", links: [] },
+              { id: "g11_c2_b6", title: "Bài 6: Một số hợp chất của nitrogen với oxygen", summary: "Các oxide của nitrogen, nitric acid (HNO₃), muối nitrate và hiện tượng phú dưỡng.", imageUrl: "", links: [] },
+              { id: "g11_c2_b7", title: "Bài 7: Sulfur và sulfur dioxide", summary: "Đơn chất sulfur, sulfur dioxide (SO₂) và tác hại mưa acid.", imageUrl: "", links: [] },
+              { id: "g11_c2_b8", title: "Bài 8: Sulfuric acid và muối sulfate", summary: "Tính chất của H₂SO₄ loãng và đặc, thuốc thử nhận biết ion sulfate.", imageUrl: "", links: [] },
+              { id: "g11_c2_b9", title: "Bài 9: Ôn tập chương 2", summary: "Hệ thống hóa kiến thức và luyện tập Chương 2: Nitrogen – Sulfur.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g11_c3",
+            title: "CHƯƠNG 3. ĐẠI CƯƠNG VỀ HOÁ HỌC HỮU CƠ",
+            lessons: [
+              { id: "g11_c3_b10", title: "Bài 10: Hợp chất hữu cơ và hoá học hữu cơ", summary: "Khái niệm, đặc điểm chung của hợp chất hữu cơ và phân loại.", imageUrl: "", links: [] },
+              { id: "g11_c3_b11", title: "Bài 11: Phương pháp tách biệt và tinh chế hợp chất hữu cơ", summary: "Chưng cất, chiết, kết tinh và sắc kí.", imageUrl: "", links: [] },
+              { id: "g11_c3_b12", title: "Bài 12: Công thức phân tử hợp chất hữu cơ", summary: "Phân tích nguyên tố, lập công thức đơn giản nhất và công thức phân tử.", imageUrl: "", links: [] },
+              { id: "g11_c3_b13", title: "Bài 13: Cấu tạo hoá học hợp chất hữu cơ", summary: "Thuyết cấu tạo hóa học, đồng phân cấu tạo và công thức cấu tạo.", imageUrl: "", links: [] },
+              { id: "g11_c3_b14", title: "Bài 14: Ôn tập chương 3", summary: "Hệ thống hóa kiến thức và luyện tập Chương 3: Đại cương về hoá học hữu cơ.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g11_c4",
+            title: "CHƯƠNG 4. HYDROCARBON",
+            lessons: [
+              { id: "g11_c4_b15", title: "Bài 15: Alkane", summary: "Danh pháp IUPAC, tính chất vật lí, phản ứng thế, cracking, reforming và cháy của alkane.", imageUrl: "", links: [] },
+              { id: "g11_c4_b16", title: "Bài 16: Hydrocarbon không no", summary: "Alkene, alkyne: cấu tạo, đồng phân, tính chất hóa học và điều chế.", imageUrl: "", links: [] },
+              { id: "g11_c4_b17", title: "Bài 17: Arene (Hydrocarbon thơm)", summary: "Benzene và alkylbenzene: cấu trúc, tính chất hóa học và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g11_c4_b18", title: "Bài 18: Ôn tập chương 4", summary: "Hệ thống hóa kiến thức và luyện tập Chương 4: Hydrocarbon.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g11_c5",
+            title: "CHƯƠNG 5. DẪN XUẤT HALOGEN – ALCOHOL – PHENOL",
+            lessons: [
+              { id: "g11_c5_b19", title: "Bài 19: Dẫn xuất halogen", summary: "Khái niệm, danh pháp, phản ứng thế nguyên tử halogen, tách HX và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g11_c5_b20", title: "Bài 20: Alcohol", summary: "Cấu tạo, liên kết hydrogen, tính chất hóa học và điều chế alcohol.", imageUrl: "", links: [] },
+              { id: "g11_c5_b21", title: "Bài 21: Phenol", summary: "Tính chất của phenol, phản ứng thế ở vòng benzene và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g11_c5_b22", title: "Bài 22: Ôn tập chương 5", summary: "Hệ thống hóa kiến thức và luyện tập Chương 5: Dẫn xuất halogen – Alcohol – Phenol.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g11_c6",
+            title: "CHƯƠNG 6. HỢP CHẤT CARBONYL – CARBOXYLIC ACID",
+            lessons: [
+              { id: "g11_c6_b23", title: "Bài 23: Hợp chất carbonyl", summary: "Aldehyde và ketone: cấu tạo, tính chất hóa học (oxi hóa, khử, cộng HCN/i-odoform).", imageUrl: "", links: [] },
+              { id: "g11_c6_b24", title: "Bài 24: Carboxylic acid", summary: "Cấu tạo, danh pháp, tính acid, phản ứng ester hóa và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g11_c6_b25", title: "Bài 25: Ôn tập chương 6", summary: "Hệ thống hóa kiến thức và luyện tập Chương 6: Hợp chất carbonyl – Carboxylic acid.", imageUrl: "", links: [] }
+            ]
+          }
+        ],
+        "10": [
+          {
+            id: "g10_c1",
+            title: "CHƯƠNG 1. Cấu tạo nguyên tử",
+            lessons: [
+              { id: "g10_c1_b1", title: "Bài 1: Thành phần của nguyên tử", summary: "Proton, neutron, electron; kích thước và khối lượng nguyên tử.", imageUrl: "", links: [] },
+              { id: "g10_c1_b2", title: "Bài 2: Nguyên tố hoá học", summary: "Số hiệu nguyên tử, kí hiệu nguyên tử, đồng vị và nguyên tử khối trung bình.", imageUrl: "", links: [] },
+              { id: "g10_c1_b3", title: "Bài 3: Cấu trúc lớp vỏ electron nguyên tử", summary: "Orbital nguyên tử (AO), lớp, phân lớp và viết cấu hình electron nguyên tử.", imageUrl: "", links: [] },
+              { id: "g10_c1_b4", title: "Bài 4: Ôn tập chương 1", summary: "Hệ thống hóa kiến thức và luyện tập Chương 1: Cấu tạo nguyên tử.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c2",
+            title: "CHƯƠNG 2. Bảng tuần hoàn các nguyên tố hoá học và định luật tuần hoàn",
+            lessons: [
+              { id: "g10_c2_b5", title: "Bài 5: Cấu tạo của bảng tuần hoàn các nguyên tố hoá học", summary: "Nguyên tắc sắp xếp, ô nguyên tố, chu kì và nhóm trong bảng tuần hoàn.", imageUrl: "", links: [] },
+              { id: "g10_c2_b6", title: "Bài 6: Xu hướng biến đổi một số tính chất của nguyên tử các nguyên tố trong một chu kì và trong một nhóm", summary: "Bán kính nguyên tử, độ âm điện, tính kim loại và tính phi kim.", imageUrl: "", links: [] },
+              { id: "g10_c2_b7", title: "Bài 7: Xu hướng biến đổi thành phần và một số tính chất của hợp chất trong một chu kì", summary: "Oxide và hydroxide của các nguyên tố nhóm A theo chu kì.", imageUrl: "", links: [] },
+              { id: "g10_c2_b8", title: "Bài 8: Định luật tuần hoàn. Ý nghĩa của bảng tuần hoàn các nguyên tố hoá học", summary: "Định luật tuần hoàn và mối liên hệ vị trí – cấu tạo – tính chất.", imageUrl: "", links: [] },
+              { id: "g10_c2_b9", title: "Bài 9: Ôn tập chương 2", summary: "Hệ thống hóa kiến thức và luyện tập Chương 2: Bảng tuần hoàn và định luật tuần hoàn.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c3",
+            title: "CHƯƠNG 3. Liên kết hoá học",
+            lessons: [
+              { id: "g10_c3_b10", title: "Bài 10: Quy tắc octet", summary: "Xu hướng đạt cấu hình bền vững theo quy tắc octet của nguyên tử.", imageUrl: "", links: [] },
+              { id: "g10_c3_b11", title: "Bài 11: Liên kết ion", summary: "Sự hình thành liên kết ion, cấu trúc tinh thể ion và tính chất của hợp chất ion.", imageUrl: "", links: [] },
+              { id: "g10_c3_b12", title: "Bài 12: Liên kết cộng hoá trị", summary: "Liên kết cộng hóa trị không phân cực, phân cực, liên kết cho – nhận, năng lượng liên kết.", imageUrl: "", links: [] },
+              { id: "g10_c3_b13", title: "Bài 13: Liên kết hydrogen và tương tác van der Waals", summary: "Liên kết hydrogen, tương tác van der Waals và ảnh hưởng đến tính chất vật lí.", imageUrl: "", links: [] },
+              { id: "g10_c3_b14", title: "Bài 14: Ôn tập chương 3", summary: "Hệ thống hóa kiến thức và luyện tập Chương 3: Liên kết hoá học.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c4",
+            title: "CHƯƠNG 4. Phản ứng oxi hoá – khử",
+            lessons: [
+              { id: "g10_c4_b15", title: "Bài 15: Phản ứng oxi hoá – khử", summary: "Số oxi hóa, chất khử, chất oxi hóa, cân bằng phản ứng oxi hóa – khử và ý nghĩa thực tiễn.", imageUrl: "", links: [] },
+              { id: "g10_c4_b16", title: "Bài 16: Ôn tập chương 4", summary: "Hệ thống hóa kiến thức và luyện tập Chương 4: Phản ứng oxi hoá – khử.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c5",
+            title: "CHƯƠNG 5. Năng lượng hoá học",
+            lessons: [
+              { id: "g10_c5_b17", title: "Bài 17: Biến thiên enthalpy trong các phản ứng hoá học", summary: "Phản ứng tỏa nhiệt, thu nhiệt, enthalpy tạo thành chuẩn và biến thiên enthalpy chuẩn của phản ứng.", imageUrl: "", links: [] },
+              { id: "g10_c5_b18", title: "Bài 18: Ôn tập chương 5", summary: "Hệ thống hóa kiến thức và luyện tập Chương 5: Năng lượng hoá học.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c6",
+            title: "CHƯƠNG 6. Tốc độ phản ứng",
+            lessons: [
+              { id: "g10_c6_b19", title: "Bài 19: Tốc độ phản ứng", summary: "Khái niệm tốc độ phản ứng, các yếu tố ảnh hưởng và phương trình Arrhenius.", imageUrl: "", links: [] },
+              { id: "g10_c6_b20", title: "Bài 20: Ôn tập chương 6", summary: "Hệ thống hóa kiến thức và luyện tập Chương 6: Tốc độ phản ứng.", imageUrl: "", links: [] }
+            ]
+          },
+          {
+            id: "g10_c7",
+            title: "CHƯƠNG 7. Nguyên tố nhóm halogen",
+            lessons: [
+              { id: "g10_c7_b21", title: "Bài 21: Nhóm halogen", summary: "Đặc điểm chung, tính chất hóa học của đơn chất halogen và ứng dụng.", imageUrl: "", links: [] },
+              { id: "g10_c7_b22", title: "Bài 22: Hydrogen halide · Muối halide", summary: "Hydrogen halide, hydrohalic acid và nhận biết ion halide bằng AgNO₃.", imageUrl: "", links: [] },
+              { id: "g10_c7_b23", title: "Bài 23: Ôn tập chương 7", summary: "Hệ thống hóa kiến thức và luyện tập Chương 7: Nguyên tố nhóm halogen.", imageUrl: "", links: [] }
+            ]
+          }
+        ]
+      },
+      games: [
+        { title: "Hành Trình Tìm Kho Báu Hóa Học Đời Sống", desc: "Vượt trạm giải câu hỏi trắc nghiệm và nhận rương thưởng.", imageUrl: "", url: "" },
+        { title: "Thợ Săn Tủ Thuốc & Bếp Nhà", desc: "Nhận diện hóa chất quen thuộc trong gia đình và tủ thuốc.", imageUrl: "", url: "" },
+        { title: "Phòng Thí Nghiệm Pha Chế Ảo", desc: "Thao tác pha chế và quan sát hiện tượng an toàn.", imageUrl: "", url: "" }
+      ],
+      feedbacks: [
+        {
+          id: "fb_sample_1",
+          grade: "11",
+          chapter: "Chương 3: Đại cương về hóa học hữu cơ",
+          lesson: "Phương pháp tách biệt và tinh chế",
+          studentName: "Học sinh lớp 11",
+          createdAt: "03/12/2026 20:52",
+          content: "Câu đúng sai đáp án sai hết hình như bị lỗi ạ. Còn lại đề thử thách khá hay",
+          attachment: null,
+          reactions: { heart: 1, like: 1, unlike: 0 },
+          reply: "Đúng rồi nè! GV đã kiểm tra và cập nhật lại. Cảm ơn em đã phản hồi!",
+          replyReactions: { heart: 0, like: 0, unlike: 0 }
+        }
+      ]
+    };
+
+    let portalData = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA));
+    let currentStudent = null;
+    let isTeacherLoggedIn = false;
+    let activeGrade = "10";
+    let pendingFbAttachment = null;
+    let portalStats = { visits: 0, practices: 0 };
+
+
+    const STUDENTS_LOG_KEY = "sac_mau_hoa_hoc_students_log_v1";
+
+    function compressImageDataUrl(fileOrBlob, maxWidth = 1200, quality = 0.84) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onerror = () => resolve("");
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => resolve(e.target.result);
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const outType = (fileOrBlob.type === "image/png") ? "image/png" : "image/jpeg";
+            resolve(canvas.toDataURL(outType, quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(fileOrBlob);
+      });
+    }
+
+
+    let hasUnsavedCloudChanges = false;
+
+    function markTeacherCloudDirty() {
+      if (isTeacherLoggedIn && (portalData.cloudSyncUrl || "").trim()) {
+        hasUnsavedCloudChanges = true;
+      }
+    }
+
+    function pushStudentProgressToCloud(entry) {
+      const url = (portalData.cloudSyncUrl || "").trim();
+      if (!url || !entry) return;
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveStudentProgress", student: entry })
+      }).catch(() => {});
+    }
+
+    function pushSingleFeedbackToCloud(fbItem) {
+      const url = (portalData.cloudSyncUrl || "").trim();
+      if (!url || !fbItem) return;
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "saveFeedback", feedback: fbItem })
+      }).catch(() => {});
+    }
+
+    function deleteFeedbackOnCloud(fbId) {
+      const url = (portalData.cloudSyncUrl || "").trim();
+      if (!url || !fbId) return;
+      fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: "deleteFeedback", id: fbId })
+      }).catch(() => {});
+    }
+
+    window.addEventListener("beforeunload", function (e) {
+      if (isTeacherLoggedIn && hasUnsavedCloudChanges && (portalData.cloudSyncUrl || "").trim()) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
+
+    function recordStudentRoster() {
+      if (!currentStudent || !currentStudent.name) return;
+      let roster = [];
+      try { roster = JSON.parse(localStorage.getItem(STUDENTS_LOG_KEY) || "[]"); } catch (_) {}
+      const key = `${currentStudent.name.trim().toLowerCase()}_${currentStudent.className.trim().toLowerCase()}`;
+      const entry = {
+        key,
+        name: currentStudent.name,
+        className: currentStudent.className,
+        completedCount: (currentStudent.completedLessons || []).length,
+        updatedAt: new Date().toLocaleString("vi-VN")
+      };
+      const idx = roster.findIndex(r => r.key === key);
+      if (idx >= 0) roster[idx] = entry;
+      else roster.unshift(entry);
+      localStorage.setItem(STUDENTS_LOG_KEY, JSON.stringify(roster));
+      pushStudentProgressToCloud(entry);
+    }
+
+    function deleteStudentProgressRow(idx) {
+      let roster = [];
+      try { roster = JSON.parse(localStorage.getItem(STUDENTS_LOG_KEY) || "[]"); } catch (_) {}
+      if (!roster[idx]) return;
+      if (!confirm(`Xóa học sinh "${roster[idx].name || ""}" khỏi danh sách tiến độ?`)) return;
+      roster.splice(idx, 1);
+      localStorage.setItem(STUDENTS_LOG_KEY, JSON.stringify(roster));
+      renderAdminStudentProgress();
+    }
+
+    function clearAllStudentProgress() {
+      if (!confirm("Bạn có chắc muốn xóa toàn bộ danh sách tiến độ học sinh?")) return;
+      localStorage.setItem(STUDENTS_LOG_KEY, "[]");
+      renderAdminStudentProgress();
+    }
+
+    function renderAdminStudentProgress() {
+      let roster = [];
+      try { roster = JSON.parse(localStorage.getItem(STUDENTS_LOG_KEY) || "[]"); } catch (_) {}
+      const kw = (document.getElementById("admProgressSearchInput")?.value || "").trim().toLowerCase();
+      if (kw) {
+        roster = roster.filter(r =>
+          String(r.name || "").toLowerCase().includes(kw) ||
+          String(r.className || "").toLowerCase().includes(kw)
+        );
+      }
+      const tbody = document.getElementById("admStudentProgressBody");
+      if (!tbody) return;
+      if (roster.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-5 text-center text-slate-400 italic">${kw ? "Không tìm thấy học sinh phù hợp." : "Chưa có học sinh nào đăng nhập trên thiết bị này."}</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = roster.map((r, i) => `
+        <tr class="border-b border-slate-100 hover:bg-slate-50">
+          <td class="p-3 font-bold">${i + 1}</td>
+          <td class="p-3 font-extrabold text-slate-900">${escapeHtml(r.name)}</td>
+          <td class="p-3">${escapeHtml(r.className)}</td>
+          <td class="p-3 text-center font-black text-emerald-700">${r.completedCount || 0} bài</td>
+          <td class="p-3 text-slate-500">${escapeHtml(r.updatedAt || "")}</td>
+          <td class="p-3 text-center">
+            <button type="button" onclick="deleteStudentProgressRow(${i})" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold">🗑️ Xóa</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function exportStudentProgressExcel() {
+      let roster = [];
+      try { roster = JSON.parse(localStorage.getItem(STUDENTS_LOG_KEY) || "[]"); } catch (_) {}
+      if (!roster.length) return alert("Chưa có dữ liệu tiến độ học sinh để xuất!");
+      if (typeof XLSX === "undefined") return alert("Thư viện Excel đang tải!");
+      const rows = roster.map((r, i) => ({
+        "STT": i + 1,
+        "Họ và tên": r.name,
+        "Lớp": r.className,
+        "Số bài đã hoàn thành": r.completedCount || 0,
+        "Cập nhật gần nhất": r.updatedAt || ""
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Tien_Do_Hoc_Sinh");
+      XLSX.writeFile(wb, `Tien_Do_Hoc_Tap_Sac_Mau_Hoa_Hoc_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function previewAsStudentFromAdmin() {
+      isTeacherLoggedIn = false;
+      syncStudentHeader();
+      navigateTo("home");
+      alert("👁️ Đang xem ở chế độ giao diện ngoài trang chủ. Bấm '⚙️ GV Quản trị' để quay lại chỉnh sửa.");
+    }
+
+    function exportSingleGradeJson() {
+      const gradeEl = document.getElementById("admGradeSelect");
+      const g = (gradeEl && gradeEl.value) ? gradeEl.value : "10";
+      const payload = {
+        grade: g,
+        exportedAt: new Date().toISOString(),
+        chapters: portalData.curriculum[g] || []
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Hoa_Hoc_${g}_Sac_Mau_Hoa_Hoc.json`;
+      a.click();
+    }
+
+    function importSingleGradeJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const gradeEl = document.getElementById("admGradeSelect");
+      const g = (gradeEl && gradeEl.value) ? gradeEl.value : "10";
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const chList = Array.isArray(parsed) ? parsed : parsed.chapters;
+          if (!Array.isArray(chList)) return alert("File JSON không đúng định dạng chương của khối!");
+          portalData.curriculum[g] = chList;
+          savePortalData();
+          renderAdminCurriculum();
+          alert(`✅ Đã nhập thành công ${chList.length} chương cho Hóa học ${g}!`);
+        } catch (err) {
+          alert("Lỗi đọc file JSON: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // Cloud Sync (Google Apps Script)
+    async function saveAndPushCloudData() {
+      const url = document.getElementById("admCloudUrlInput").value.trim();
+      portalData.cloudSyncUrl = url;
+      savePortalData();
+      if (!url) return alert("Đã xóa URL đồng bộ Cloud (chỉ lưu cục bộ trên trình duyệt).");
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "savePortal", data: portalData })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        hasUnsavedCloudChanges = false;
+        alert("☁️ Đã lưu và đồng bộ toàn bộ nội dung lên Google Sheets thành công!");
+      } catch (err) {
+        alert("⚠️ Lỗi đẩy dữ liệu lên Cloud: " + err.message);
+      }
+    }
+
+    async function pullCloudDataNow(showAlert = false) {
+      const url = (portalData.cloudSyncUrl || "").trim();
+      if (!url) return;
+      try {
+        const sep = url.includes("?") ? "&" : "?";
+        const res = await fetch(`${url}${sep}action=getPortal&t=${Date.now()}`);
+        const json = await res.json();
+        if (json && json.status === "success" && json.data) {
+          const keepUrl = url;
+          portalData = json.data;
+          if (!portalData.cloudSyncUrl) portalData.cloudSyncUrl = keepUrl;
+          savePortalData();
+          applyHomeContentUI();
+    renderCustomTabsUI();
+    applyFeedbackFieldConfigUI();
+          renderContactFooter();
+          updateStatsUI();
+          if (isTeacherLoggedIn) renderAdminAll();
+          if (showAlert) alert("⬇️ Đã tải dữ liệu mới nhất từ Cloud thành công!");
+        }
+      } catch (err) {
+        if (showAlert) alert("⚠️ Không tải được dữ liệu từ Cloud: " + err.message);
+      }
+    }
+
+    function copyPortalAppsScriptCode() {
+      const code = `function doPost(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("SacMauHoaHoc_Data") || ss.insertSheet("SacMauHoaHoc_Data");
+  var payload = JSON.parse(e.postData.contents);
+  if (payload.action === "savePortal") {
+    sheet.clear();
+    sheet.appendRow(["UpdatedAt", "PortalJSON"]);
+    sheet.appendRow([new Date().toLocaleString("vi-VN"), JSON.stringify(payload.data)]);
+    return ContentService.createTextOutput(JSON.stringify({ status: "success" })).setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: "ignored" })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheetByName("SacMauHoaHoc_Data");
+  if (!sheet || sheet.getLastRow() < 2) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "empty" })).setMimeType(ContentService.MimeType.JSON);
+  }
+  var raw = sheet.getRange(2, 2).getValue();
+  return ContentService.createTextOutput(JSON.stringify({ status: "success", data: JSON.parse(raw) })).setMimeType(ContentService.MimeType.JSON);
+}`;
+      navigator.clipboard?.writeText(code);
+      alert("📋 Đã sao chép mã Code.gs! Dán vào Apps Script của Google Sheets, Deploy dạng Web App (Anyone) rồi dán link /exec vào ô bên trên.");
+    }
+
+    // Chemistry Symbol Palette
+    const CHEM_SYMBOLS = [
+      "₀", "₁", "₂", "₃", "₄", "₅", "₆", "₇", "₈", "₉",
+      "⁺", "⁻", "²⁺", "³⁺", "²⁻", "³⁻", "→", "⇌", "↑", "↓",
+      "∆", "°C", "·", "δ⁺", "δ⁻", "≡", "═", "pH", "ΔH", "mol", "g/mol", "M", "Kₐ", "Kᵦ"
+    ];
+    let lastFocusedField = null;
+    document.addEventListener("focusin", (e) => {
+      if ((e.target.tagName === "INPUT" && ["text", "search", ""].includes(e.target.type || "text")) || e.target.tagName === "TEXTAREA") {
+        lastFocusedField = e.target;
+      }
+    });
+
+    function toggleChemPalette() {
+      const panel = document.getElementById("chemPalettePanel");
+      panel.classList.toggle("hidden");
+      const grid = document.getElementById("chemSymbolsGrid");
+      if (!grid.innerHTML) {
+        grid.innerHTML = CHEM_SYMBOLS.map(s => `
+          <button type="button" onmousedown="event.preventDefault(); insertChemSym('${s}')" class="p-1.5 rounded-lg bg-slate-50 hover:bg-cyan-100 border border-slate-200 text-xs font-bold text-slate-800">${s}</button>
+        `).join("");
+      }
+    }
+
+    function insertChemSym(sym) {
+      const el = lastFocusedField || document.activeElement;
+      if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+      const st = el.selectionStart ?? el.value.length;
+      const en = el.selectionEnd ?? el.value.length;
+      el.value = el.value.slice(0, st) + sym + el.value.slice(en);
+      el.focus();
+      el.setSelectionRange(st + sym.length, st + sym.length);
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+    function autoSubscriptInput() {
+      const el = lastFocusedField || document.activeElement;
+      if (!el || (el.tagName !== "INPUT" && el.tagName !== "TEXTAREA")) return;
+      const subMap = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
+      el.value = el.value.replace(/([A-Za-z\)\]])([0-9]+)/g, (_, p, d) => p + d.split("").map(x => subMap[x] || x).join(""));
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+
+
+
+    function extractDriveFileIdFromUrl(url) {
+      if (!url) return "";
+      const s = String(url).trim();
+      const m1 = s.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1 && m1[1]) return m1[1];
+      const m2 = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (m2 && m2[1]) return m2[1];
+      const m3 = s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m3 && m3[1]) return m3[1];
+      return "";
+    }
+
+    async function deleteImageFromDriveIfNeeded(url) {
+      const fileId = extractDriveFileIdFromUrl(url);
+      const cloudUrl = (portalData.cloudSyncUrl || "").trim();
+      if (!fileId || !cloudUrl) return;
+      try {
+        await fetch(cloudUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "deleteImage",
+            fileId: fileId
+          })
+        });
+      } catch (_) {}
+    }
+
+    async function uploadImageToDriveOrCompress(fileOrBlob, maxWidth = 1280, quality = 0.88, fileName = "anh_hoa_hoc.png") {
+      const compressedDataUrl = await compressImageDataUrl(fileOrBlob, maxWidth, quality);
+      if (!compressedDataUrl) return "";
+
+      const cloudUrl = (portalData.cloudSyncUrl || "").trim();
+      if (!cloudUrl) {
+        return compressedDataUrl;
+      }
+
+      try {
+        const res = await fetch(cloudUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "uploadImage",
+            fileName: fileName || ("anh_" + Date.now() + ".png"),
+            base64Data: compressedDataUrl
+          })
+        });
+        const json = await res.json();
+        if (json && json.status === "success" && json.imageUrl) {
+          return json.imageUrl;
+        }
+        return compressedDataUrl;
+      } catch (_) {
+        return compressedDataUrl;
+      }
+    }
+
+    function loadPortalData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) portalData = JSON.parse(raw);
+      } catch (_) {}
+      try {
+        const st = localStorage.getItem(STUDENT_KEY);
+        if (st) currentStudent = JSON.parse(st);
+      } catch (_) {}
+      try {
+        const statsRaw = localStorage.getItem(STATS_KEY);
+        if (statsRaw) portalStats = JSON.parse(statsRaw);
+      } catch (_) {}
+
+      // Tăng 1 lượt truy cập mỗi lần mở phiên mới
+      if (!sessionStorage.getItem("smhh_visited_session")) {
+        portalStats.visits = (portalStats.visits || 0) + 1;
+        localStorage.setItem(STATS_KEY, JSON.stringify(portalStats));
+        sessionStorage.setItem("smhh_visited_session", "1");
+      }
+    }
+
+    function savePortalData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
+      updateStatsUI();
+    }
+
+    function recordPracticeAttempt() {
+      portalStats.practices = (portalStats.practices || 0) + 1;
+      localStorage.setItem(STATS_KEY, JSON.stringify(portalStats));
+      updateStatsUI();
+    }
+
+    function resetPortalStats() {
+      if (!confirm("Bạn muốn đặt lại bộ đếm lượt truy cập và lượt làm bài về 0?")) return;
+      portalStats = { visits: 0, practices: 0 };
+      localStorage.setItem(STATS_KEY, JSON.stringify(portalStats));
+      updateStatsUI();
+    }
+
+    function updateStatsUI() {
+      let totalLessons = 0;
+      ["10", "11", "12"].forEach(g => {
+        (portalData.curriculum[g] || []).forEach(ch => {
+          totalLessons += (ch.lessons || []).length;
+        });
+      });
+      const vEl = document.getElementById("statVisitsCount");
+      const pEl = document.getElementById("statPracticeCount");
+      const lEl = document.getElementById("statLessonsCount");
+      const fEl = document.getElementById("statFeedbackCount");
+      if (vEl) vEl.innerText = portalStats.visits || 0;
+      if (pEl) pEl.innerText = portalStats.practices || 0;
+      if (lEl) lEl.innerText = totalLessons;
+      if (fEl) fEl.innerText = (portalData.feedbacks || []).length;
+
+      const admV = document.getElementById("admStatVisits");
+      const admP = document.getElementById("admStatPractice");
+      if (admV) admV.innerText = portalStats.visits || 0;
+      if (admP) admP.innerText = portalStats.practices || 0;
+    }
+
+    function normalizeImageUrl(url) {
+      if (!url) return "";
+      const s = String(url).trim();
+      if (s.startsWith("data:") || s.startsWith("blob:")) return s;
+      const m = s.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/) || s.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m && m[1]) return `https://lh3.googleusercontent.com/d/${m[1]}=w1200`;
+      return s;
+    }
+
+    function getYoutubeEmbedUrl(url) {
+      const m = String(url || "").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      return m && m[1] ? `https://www.youtube.com/embed/${m[1]}` : "";
+    }
+
+    function detectLinkKind(linkObj) {
+      if (linkObj.type && linkObj.type !== "auto") return linkObj.type;
+      const u = String(linkObj.url || "").toLowerCase();
+      if (u.includes("youtube.com") || u.includes("youtu.be")) return "youtube";
+      if (u.includes("phet.colorado.edu")) return "phet";
+      return "link";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // MỤC 1: KIỂM TRA QUYỀN TRUY CẬP CÁC TRANG KHÁC
+    function canAccessProtectedPages() {
+      return Boolean(currentStudent || isTeacherLoggedIn);
+    }
+
+    function navigateTo(viewName) {
+      if (isTeacherLoggedIn && viewName !== "admin") {
+        alert("⚠️ Bạn đang ở chế độ Quản trị GV. Vui lòng bấm 'Thoát GV' để rời khỏi màn hình quản trị!");
+        return;
+      }
+      if (viewName === "admin" && !isTeacherLoggedIn) {
+        openTeacherLoginModal();
+        return;
+      }
+      const publicStudentViews = ["home", "guide", "feedback"];
+      if (!publicStudentViews.includes(viewName) && viewName !== "admin" && !canAccessProtectedPages()) {
+        alert("🔒 Học sinh vui lòng đăng nhập Họ tên & Lớp để mở các trang học tập này!");
+        openStudentLoginModal();
+        return;
+      }
+
+      ["home", "guide", "grade", "games", "feedback", "admin"].forEach(v => {
+        document.getElementById("view_" + v)?.classList.add("hidden");
+        const navBtn = document.getElementById("nav_" + v);
+        if (navBtn && v !== "grade") {
+          navBtn.className = "px-3 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+      document.getElementById("view_" + viewName)?.classList.remove("hidden");
+      const activeNav = document.getElementById("nav_" + viewName);
+      if (activeNav && viewName !== "grade") {
+        activeNav.className = "px-3 py-2 rounded-xl bg-sky-600 text-white";
+      }
+
+      updateStatsUI();
+      if (viewName === "guide") renderGuide();
+      if (viewName === "games") renderGames();
+      if (viewName === "feedback") { applyFeedbackFieldConfigUI(); populateFbChapters(); renderFeedbacks(); }
+      if (viewName === "admin") renderAdminAll();
+    }
+
+    function openGradeView(grade) {
+      if (isTeacherLoggedIn) {
+        alert("⚠️ Bạn đang ở chế độ Quản trị GV. Vui lòng bấm 'Thoát GV' để chuyển sang giao diện học tập!");
+        return;
+      }
+      if (!canAccessProtectedPages()) {
+        alert("🔒 Học sinh vui lòng đăng nhập Họ tên & Lớp trước khi mở bài học!");
+        openStudentLoginModal();
+        return;
+      }
+      activeGrade = grade;
+      navigateTo("grade");
+      document.getElementById("gradeViewTitle").innerText = getGradeTabLabel(grade);
+      renderGradeCurriculum(grade);
+    }
+
+
+    const DEFAULT_HOME_CONTENT = {
+      schoolName: "TRƯỜNG THPT – TỔ HÓA HỌC",
+      headerSubLabel: "Thư viện tự luyện • Khối 10 – 11 – 12",
+      mainTitle: "THƯ VIỆN TỰ LUYỆN HÓA HỌC",
+      slogan: "Học đúng kiến thức – Luyện tập mỗi ngày – Tiến bộ từng bước",
+      gateBannerText: "🔒 Học sinh vui lòng đăng nhập Họ tên & Lớp để mở khóa toàn bộ bài học, kho link luyện tập, góc giải trí và mục góp ý.",
+      desc10: "Cấu tạo nguyên tử, Bảng tuần hoàn, Liên kết hóa học, Phản ứng oxi hóa - khử, Năng lượng hóa học...",
+      desc11: "Cân bằng hóa học, Nitrogen & Sulfur, Đại cương hóa học hữu cơ, Hydrocarbon, Dẫn xuất...",
+      desc12: "Ester - Lipid, Carbohydrate, Hợp chất chứa nitrogen, Polymer, Pin điện & Điện phân, Kim loại..."
+    };
+
+    function getHomeContent() {
+      if (!portalData.homeContent || typeof portalData.homeContent !== "object") {
+        portalData.homeContent = Object.assign({}, DEFAULT_HOME_CONTENT);
+        if (portalData.schoolName) portalData.homeContent.schoolName = portalData.schoolName;
+      }
+      return Object.assign({}, DEFAULT_HOME_CONTENT, portalData.homeContent);
+    }
+
+    function applyHomeContentUI() {
+      const hc = getHomeContent();
+      const schoolEl = document.getElementById("homeSchoolTitle");
+      const hdrSubEl = document.getElementById("hdrSchoolLabel");
+      const titleEl = document.getElementById("homeMainTitle");
+      const sloganEl = document.getElementById("homeSloganText");
+      const gateEl = document.getElementById("homeGateBannerText");
+      const d10El = document.getElementById("homeCardDesc10");
+      const d11El = document.getElementById("homeCardDesc11");
+      const d12El = document.getElementById("homeCardDesc12");
+
+      if (schoolEl) schoolEl.innerText = hc.schoolName || DEFAULT_HOME_CONTENT.schoolName;
+      if (hdrSubEl) hdrSubEl.innerText = hc.headerSubLabel || DEFAULT_HOME_CONTENT.headerSubLabel;
+      if (titleEl) titleEl.innerText = hc.mainTitle || DEFAULT_HOME_CONTENT.mainTitle;
+      if (sloganEl) sloganEl.innerText = hc.slogan || DEFAULT_HOME_CONTENT.slogan;
+      if (gateEl) gateEl.innerText = hc.gateBannerText || DEFAULT_HOME_CONTENT.gateBannerText;
+      if (d10El) d10El.innerText = hc.desc10 || DEFAULT_HOME_CONTENT.desc10;
+      if (d11El) d11El.innerText = hc.desc11 || DEFAULT_HOME_CONTENT.desc11;
+      if (d12El) d12El.innerText = hc.desc12 || DEFAULT_HOME_CONTENT.desc12;
+    }
+
+    function syncAdminHomeTabUI() {
+      const hc = getHomeContent();
+      const fSchool = document.getElementById("admHomeSchoolName");
+      const fHdrSub = document.getElementById("admHomeHeaderSub");
+      const fTitle = document.getElementById("admHomeMainTitle");
+      const fSlogan = document.getElementById("admHomeSlogan");
+      const fGate = document.getElementById("admHomeGateBanner");
+      const fD10 = document.getElementById("admHomeDesc10");
+      const fD11 = document.getElementById("admHomeDesc11");
+      const fD12 = document.getElementById("admHomeDesc12");
+
+      if (fSchool) fSchool.value = hc.schoolName || "";
+      if (fHdrSub) fHdrSub.value = hc.headerSubLabel || "";
+      if (fTitle) fTitle.value = hc.mainTitle || "";
+      if (fSlogan) fSlogan.value = hc.slogan || "";
+      if (fGate) fGate.value = hc.gateBannerText || "";
+      if (fD10) fD10.value = hc.desc10 || "";
+      if (fD11) fD11.value = hc.desc11 || "";
+      if (fD12) fD12.value = hc.desc12 || "";
+    }
+
+    function updateHomeContentField(key, val) {
+      portalData.homeContent = getHomeContent();
+      portalData.homeContent[key] = val;
+      if (key === "schoolName") portalData.schoolName = val;
+      markTeacherCloudDirty();
+      savePortalData();
+      applyHomeContentUI();
+    }
+
+    function resetHomeContentDefaults() {
+      if (!confirm("Khôi phục toàn bộ nội dung Trang chủ về mặc định?")) return;
+      portalData.homeContent = Object.assign({}, DEFAULT_HOME_CONTENT);
+      portalData.schoolName = DEFAULT_HOME_CONTENT.schoolName;
+      savePortalData();
+      applyHomeContentUI();
+      syncAdminHomeTabUI();
+    }
+
+    function renderGuide() {
+      document.getElementById("guideAccordionList").innerHTML = (portalData.guides || []).map(g => {
+        const imgSrc = normalizeImageUrl(g.imageUrl || "");
+        return `
+          <details open class="p-4 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-2.5">
+            <summary class="font-extrabold text-sm text-slate-900 cursor-pointer">${escapeHtml(g.title)}</summary>
+            <p class="text-xs md:text-sm text-slate-700 mt-2 leading-relaxed whitespace-pre-line">${escapeHtml(g.body)}</p>
+            ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(g.title)}" class="max-h-64 rounded-xl border border-amber-200 bg-white object-contain">` : ''}
+          </details>
+        `;
+      }).join("");
+    }
+
+
+    function getCustomGradeTabs() {
+      if (!Array.isArray(portalData.customGradeTabs)) portalData.customGradeTabs = [];
+      return portalData.customGradeTabs;
+    }
+
+    function getGradeTabLabel(gradeKey) {
+      if (gradeKey === "10") return "Hóa học 10";
+      if (gradeKey === "11") return "Hóa học 11";
+      if (gradeKey === "12") return "Hóa học 12";
+      const found = getCustomGradeTabs().find(t => t.id === gradeKey);
+      return found ? found.title : `Chuyên đề ${gradeKey}`;
+    }
+
+    function addCustomGradeTab() {
+      const rawTitle = prompt("Nhập tên tab mới (VD: ÔN THI TỐT NGHIỆP):");
+      if (rawTitle === null) return;
+      const title = rawTitle.trim();
+      if (!title) return alert("⚠️ Vui lòng nhập tên tab!");
+      const iconInput = prompt("Nhập biểu tượng cho tab (mặc định: 🎯):", "🎯");
+      const icon = (iconInput && iconInput.trim()) ? iconInput.trim() : "🎯";
+      const id = "tab_" + Date.now();
+      const tabs = getCustomGradeTabs();
+      tabs.push({ id, title, icon });
+      if (!portalData.curriculum) portalData.curriculum = {};
+      if (!Array.isArray(portalData.curriculum[id])) {
+        portalData.curriculum[id] = [
+          {
+            id: id + "_c1",
+            title: "CHƯƠNG 1. CHUYÊN ĐỀ TỔNG HỢP",
+            lessons: []
+          }
+        ];
+      }
+      savePortalData();
+      renderCustomTabsUI();
+      if (isTeacherLoggedIn) {
+        switchAdminSubTab(id);
+      }
+    }
+
+    function deleteCurrentCustomGradeTab() {
+      const gradeEl = document.getElementById("admGradeSelect");
+      const curKey = gradeEl ? String(gradeEl.value || "").trim() : "";
+      if (!curKey || ["10", "11", "12"].includes(curKey)) {
+        return alert("Chỉ có thể xóa các tab do giáo viên thêm mới (không xóa tab mặc định Lớp 10, 11, 12).");
+      }
+      const tabs = getCustomGradeTabs();
+      const idx = tabs.findIndex(t => String(t.id) === curKey || String(t.title) === curKey);
+      if (idx === -1) return;
+      const targetTab = tabs[idx];
+      const tabId = targetTab.id;
+      const tabTitle = targetTab.title || tabId;
+      if (!confirm(`Xóa tab "${tabTitle}" và toàn bộ chương bài bên trong tab này?`)) return;
+
+      portalData.customGradeTabs = tabs.filter((_, i) => i !== idx);
+      if (portalData.curriculum && Object.prototype.hasOwnProperty.call(portalData.curriculum, tabId)) {
+        delete portalData.curriculum[tabId];
+      }
+      if (portalData.curriculum && Object.prototype.hasOwnProperty.call(portalData.curriculum, tabTitle)) {
+        delete portalData.curriculum[tabTitle];
+      }
+
+      // Gỡ ngay các nút tab cũ khỏi DOM
+      document.getElementById("admSubBtn_" + tabId)?.remove();
+      document.getElementById("nav_" + tabId)?.remove();
+
+      if (activeAdminSubTab === tabId) {
+        activeAdminSubTab = "g10";
+      }
+
+      savePortalData();
+      renderCustomTabsUI();
+      switchAdminSubTab("g10");
+
+      // Nếu đang bật đồng bộ Cloud, đẩy bản cập nhật đã xóa tab lên Cloud luôn để tải lại trang không bị khôi phục tab cũ
+      const cloudUrl = (portalData.cloudSyncUrl || "").trim();
+      if (cloudUrl) {
+        fetch(cloudUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "savePortal", data: portalData })
+        }).catch(() => {});
+      }
+    }
+
+    function renderCustomTabsUI() {
+      const tabs = getCustomGradeTabs();
+
+      // 1. Top navigation buttons for students (placed right after nav_g12)
+      const g12Nav = document.getElementById("nav_g12");
+      document.querySelectorAll(".custom-top-grade-nav, [id^='nav_tab_']").forEach(el => el.remove());
+      if (g12Nav && g12Nav.parentElement) {
+        let refNode = g12Nav.nextSibling;
+        tabs.forEach(t => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.id = "nav_" + t.id;
+          btn.setAttribute("data-protected", "1");
+          btn.className = "custom-top-grade-nav px-3 py-2 rounded-xl bg-indigo-50 text-indigo-900 border border-indigo-200 hover:bg-indigo-100";
+          btn.textContent = `${t.icon || "🎯"} ${t.title}`;
+          btn.addEventListener("click", () => openGradeView(t.id));
+          g12Nav.parentElement.insertBefore(btn, refNode);
+        });
+      }
+
+      // 2. Home page cards
+      const homeGrid = document.getElementById("customHomeTabsGrid");
+      if (homeGrid) {
+        if (tabs.length === 0) {
+          homeGrid.classList.add("hidden");
+          homeGrid.innerHTML = "";
+        } else {
+          homeGrid.classList.remove("hidden");
+          homeGrid.innerHTML = tabs.map(t => `
+            <div onclick="openGradeView('${escapeHtml(t.id)}')" class="cursor-pointer p-5 rounded-2xl bg-indigo-50 border border-indigo-200 hover:border-indigo-400 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold text-indigo-700 uppercase">Chuyên đề mở rộng</span>
+                <span class="lock-badge text-xs">${canAccessProtectedPages() ? "🔓" : "🔒"}</span>
+              </div>
+              <div class="text-lg font-black text-slate-900 mt-1">${escapeHtml(t.icon || "🎯")} ${escapeHtml(t.title)}</div>
+              <p class="text-xs text-slate-600 mt-1">Tài liệu, sơ đồ kiến thức, thí nghiệm ảo và bài luyện tập chuyên sâu.</p>
+            </div>
+          `).join("");
+        }
+      }
+
+      // 3. Admin sub-tabs bar (placed right after admSubBtn_g12 + add tab button)
+      const admG12Btn = document.getElementById("admSubBtn_g12");
+      document.querySelectorAll(".custom-adm-grade-tab, [id^='admSubBtn_tab_']").forEach(el => el.remove());
+      const addTabBtn = document.getElementById("admAddCustomTabBtn");
+      if (admG12Btn && admG12Btn.parentElement && addTabBtn) {
+        tabs.forEach(t => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.id = "admSubBtn_" + t.id;
+          b.className = (activeAdminSubTab === t.id)
+            ? "custom-adm-grade-tab px-3.5 py-2 rounded-xl bg-cyan-600 text-white"
+            : "custom-adm-grade-tab px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200";
+          b.textContent = `${t.icon || "🎯"} ${t.title}`;
+          b.addEventListener("click", () => switchAdminSubTab(t.id));
+          admG12Btn.parentElement.insertBefore(b, addTabBtn);
+        });
+      }
+
+      syncStudentHeader();
+    }
+
+    function renderGradeCurriculum(grade) {
+      const allChapters = portalData.curriculum[grade] || [];
+      const searchKw = (document.getElementById("gradeSearchInput")?.value || "").trim().toLowerCase();
+      const completedIds = currentStudent?.completedLessons || [];
+
+      let totalGradeLessons = 0;
+      let doneGradeLessons = 0;
+      allChapters.forEach(ch => {
+        (ch.lessons || []).forEach(ls => {
+          totalGradeLessons++;
+          if (completedIds.includes(ls.id)) doneGradeLessons++;
+        });
+      });
+      const pct = totalGradeLessons === 0 ? 0 : Math.round((doneGradeLessons / totalGradeLessons) * 100);
+      const progLbl = document.getElementById("gradeProgressLabel");
+      const progBar = document.getElementById("gradeProgressBar");
+      if (progLbl) progLbl.innerText = `${doneGradeLessons}/${totalGradeLessons} bài (${pct}%)`;
+      if (progBar) progBar.style.width = `${pct}%`;
+
+      const chapters = searchKw
+        ? allChapters.map(ch => {
+            const chMatch = (ch.title || "").toLowerCase().includes(searchKw);
+            const matchedLessons = (ch.lessons || []).filter(ls =>
+              chMatch ||
+              (ls.title || "").toLowerCase().includes(searchKw) ||
+              (ls.summary || "").toLowerCase().includes(searchKw)
+            );
+            return { ...ch, lessons: matchedLessons };
+          }).filter(ch => ch.lessons.length > 0)
+        : allChapters;
+
+      document.getElementById("chapterQuickButtons").innerHTML = chapters.map(ch => `
+        <a href="#sec_${ch.id}" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-cyan-100 text-slate-800 text-xs font-bold">${escapeHtml(ch.title)}</a>
+      `).join("");
+
+      document.getElementById("chaptersContainer").innerHTML = chapters.length ? chapters.map(ch => `
+        <div id="sec_${ch.id}" class="space-y-4 pt-2">
+          <h3 class="text-base md:text-lg font-black text-cyan-900 border-l-4 border-cyan-600 pl-3">${escapeHtml(ch.title)}</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${(ch.lessons || []).map(ls => {
+              const imgSrc = normalizeImageUrl(ls.imageUrl);
+              const isDone = completedIds.includes(ls.id);
+              const linksHtml = (ls.links || []).map((lk, idx) => {
+                const kind = detectLinkKind(lk);
+                if (kind === "youtube") {
+                  const embed = getYoutubeEmbedUrl(lk.url);
+                  return `
+                    <div class="space-y-1.5 pt-1">
+                      <div class="text-xs font-extrabold text-rose-700">🎬 ${escapeHtml(lk.label || "Video YouTube")}</div>
+                      ${embed ? `<div class="aspect-video rounded-xl overflow-hidden border border-slate-200"><iframe class="w-full h-full" src="${embed}" frameborder="0" allowfullscreen></iframe></div>` : ''}
+                    </div>
+                  `;
+                }
+                if (kind === "phet") {
+                  return `
+                    <div class="space-y-1.5 pt-1">
+                      <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-violet-800">🔬 ${escapeHtml(lk.label || "Mô phỏng thí nghiệm PhET")}</span>
+                        <a href="${escapeHtml(lk.url)}" onclick="recordPracticeAttempt()" target="_blank" rel="noopener" class="text-[11px] font-bold text-violet-700 underline">Mở toàn màn hình ↗</a>
+                      </div>
+                      <div class="h-72 rounded-xl overflow-hidden border border-violet-200 bg-white">
+                        <iframe class="w-full h-full border-0" src="${escapeHtml(lk.url)}" allowfullscreen loading="lazy"></iframe>
+                      </div>
+                    </div>
+                  `;
+                }
+                return `
+                  <a href="${escapeHtml(lk.url)}" onclick="recordPracticeAttempt()" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold">
+                    <span>🔗</span><span>${escapeHtml(lk.label || "Mở liên kết luyện tập")}</span>
+                  </a>
+                `;
+              }).join("");
+
+              return `
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <h4 class="font-extrabold text-sm md:text-base text-slate-900">${escapeHtml(ls.title)}</h4>
+                    <button onclick="toggleLessonDone('${ls.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 ${isDone ? 'bg-emerald-600 text-white' : 'bg-white border border-slate-300 text-slate-700'}">
+                      ${isDone ? '✓ Đã học' : 'Đánh dấu xong'}
+                    </button>
+                  </div>
+                  <p class="text-xs text-slate-600 leading-relaxed whitespace-pre-line">${escapeHtml(ls.summary || "")}</p>
+                  ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(ls.title)}" class="w-full max-h-60 object-contain rounded-xl border border-slate-200 bg-white">` : ''}
+                  ${linksHtml ? `<div class="space-y-2 pt-1">${linksHtml}</div>` : ''}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `).join("") : `<p class="text-sm text-slate-500 italic">Chưa có chương nào cho Khối ${grade}.</p>`;
+    }
+
+    function toggleLessonDone(lessonId) {
+      if (!currentStudent) {
+        openStudentLoginModal();
+        return;
+      }
+      currentStudent.completedLessons = currentStudent.completedLessons || [];
+      if (currentStudent.completedLessons.includes(lessonId)) {
+        currentStudent.completedLessons = currentStudent.completedLessons.filter(id => id !== lessonId);
+      } else {
+        currentStudent.completedLessons.push(lessonId);
+        recordPracticeAttempt();
+      }
+      localStorage.setItem(STUDENT_KEY, JSON.stringify(currentStudent));
+      recordStudentRoster();
+      renderGradeCurriculum(activeGrade);
+    }
+
+    // MỤC 4: GIẢI TRÍ CÓ ẢNH
+    function renderGames() {
+      document.getElementById("gamesGrid").innerHTML = (portalData.games || []).map(gm => {
+        const imgSrc = normalizeImageUrl(gm.imageUrl);
+        return `
+          <div class="rounded-2xl bg-gradient-to-br from-purple-50 to-indigo-50 border border-purple-200 overflow-hidden flex flex-col justify-between">
+            ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(gm.title)}" class="w-full h-44 object-cover border-b border-purple-200 bg-white">` : ''}
+            <div class="p-5 flex-1 flex flex-col justify-between gap-4">
+              <div>
+                <div class="text-sm font-black text-purple-950">${escapeHtml(gm.title)}</div>
+                <p class="text-xs text-slate-600 mt-1">${escapeHtml(gm.desc || "")}</p>
+              </div>
+              ${gm.url
+                ? `<a href="${escapeHtml(gm.url)}" onclick="recordPracticeAttempt()" target="_blank" rel="noopener" class="inline-block text-center py-2 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold">Chơi ngay ↗</a>`
+                : `<span class="text-[11px] font-semibold text-slate-400 italic">GV chưa gắn link trò chơi</span>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    // MỤC 2 & 5: Ý KIẾN - PHẢN HỒI (ẢNH/FILE + TIM/LIKE/UNLIKE + XUẤT FILE)
+    function populateFbChapters() {
+      const g = document.getElementById("fbGradeSelect").value;
+      const chSel = document.getElementById("fbChapterSelect");
+      const lsSel = document.getElementById("fbLessonSelect");
+      const chapters = portalData.curriculum[g] || [];
+      chSel.innerHTML = `<option value="">-- Chọn chương --</option>` + chapters.map(c => `<option value="${escapeHtml(c.title)}">${escapeHtml(c.title)}</option>`).join("");
+      lsSel.innerHTML = `<option value="">-- Chọn bài hoặc chất --</option>`;
+    }
+
+    function populateFbLessons() {
+      const g = document.getElementById("fbGradeSelect").value;
+      const chTitle = document.getElementById("fbChapterSelect").value;
+      const lsSel = document.getElementById("fbLessonSelect");
+      const ch = (portalData.curriculum[g] || []).find(c => c.title === chTitle);
+      const lessons = ch?.lessons || [];
+      lsSel.innerHTML = `<option value="">-- Chọn bài hoặc chất --</option>` + lessons.map(l => `<option value="${escapeHtml(l.title)}">${escapeHtml(l.title)}</option>`).join("");
+    }
+
+    async function handleFbAttachment(event, kind) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (kind === "image") {
+        const imgRef = await uploadImageToDriveOrCompress(file, 1280, 0.88, file.name);
+        if (!imgRef) return;
+        pendingFbAttachment = { kind: "image", name: file.name, mime: file.type, dataUrl: imgRef };
+        document.getElementById("fbAttachmentStatus").innerText = `✓ Đã đính kèm ảnh: ${file.name}`;
+        document.getElementById("fbClearAttachBtn").classList.remove("hidden");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = e => {
+        pendingFbAttachment = {
+          kind,
+          name: file.name,
+          mime: file.type,
+          dataUrl: e.target.result
+        };
+        document.getElementById("fbAttachmentStatus").innerText = `✓ Đã đính kèm: ${file.name}`;
+        document.getElementById("fbClearAttachBtn").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleFbPasteImage(event) {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          event.preventDefault();
+          const file = items[i].getAsFile();
+          if (!file) return;
+          uploadImageToDriveOrCompress(file, 1280, 0.88, "Anh_dan_truc_tiep.png").then(imgRef => {
+            if (!imgRef) return;
+            pendingFbAttachment = {
+              kind: "image",
+              name: "Anh_dan_truc_tiep.png",
+              mime: file.type,
+              dataUrl: imgRef
+            };
+            document.getElementById("fbAttachmentStatus").innerText = "✓ Đã dán ảnh từ bộ nhớ tạm";
+            document.getElementById("fbClearAttachBtn").classList.remove("hidden");
+          });
+          break;
+        }
+      }
+    }
+
+    function clearFbAttachment() {
+      pendingFbAttachment = null;
+      document.getElementById("fbAttachmentStatus").innerText = "Chưa có tệp/ảnh đính kèm";
+      document.getElementById("fbClearAttachBtn").classList.add("hidden");
+    }
+
+    function toggleStandardFeedbackField(fieldKey) {
+      if (!portalData.feedbackFieldConfig) portalData.feedbackFieldConfig = {};
+      const showKey = "show" + fieldKey.charAt(0).toUpperCase() + fieldKey.slice(1);
+      const currentShow = portalData.feedbackFieldConfig[showKey] !== false;
+      portalData.feedbackFieldConfig[showKey] = !currentShow;
+      savePortalData();
+      applyFeedbackFieldConfigUI();
+    }
+
+    function applyFeedbackFieldConfigUI() {
+      const cfg = portalData.feedbackFieldConfig || {};
+      const lG = cfg.labelGrade || "Chọn môn / khối";
+      const lC = cfg.labelChapter || "Chọn chương";
+      const lL = cfg.labelLesson || "Chọn bài / chất";
+      const lT = cfg.labelContent || "Nội dung góp ý / câu hỏi";
+
+      document.getElementById("fbLblGrade").innerText = `${lG}${cfg.requireGrade !== false ? " *" : ""}`;
+      document.getElementById("fbLblChapter").innerText = `${lC}${cfg.requireChapter !== false ? " *" : ""}`;
+      document.getElementById("fbLblLesson").innerText = `${lL}${cfg.requireLesson !== false ? " *" : ""}`;
+      document.getElementById("fbLblContent").innerText = `${lT}${cfg.requireContent !== false ? " *" : ""}`;
+
+      const showG = cfg.showGrade !== false;
+      const showC = cfg.showChapter !== false;
+      const showL = cfg.showLesson !== false;
+      const showT = cfg.showContent !== false;
+
+      document.getElementById("fbGradeSelect")?.parentElement?.classList.toggle("hidden", !showG);
+      document.getElementById("fbChapterSelect")?.parentElement?.classList.toggle("hidden", !showC);
+      document.getElementById("fbLessonSelect")?.parentElement?.classList.toggle("hidden", !showL);
+      document.getElementById("fbLblContent")?.parentElement?.classList.toggle("hidden", !showT);
+
+      document.getElementById("cfgBoxGrade")?.classList.toggle("opacity-50", !showG);
+      document.getElementById("cfgBoxChapter")?.classList.toggle("opacity-50", !showC);
+      document.getElementById("cfgBoxLesson")?.classList.toggle("opacity-50", !showL);
+      document.getElementById("cfgBoxContent")?.classList.toggle("opacity-50", !showT);
+
+      const extraBox = document.getElementById("fbCustomLabelsContainer");
+      if (extraBox) {
+        const customs = portalData.feedbackCustomLabels || [];
+        extraBox.innerHTML = customs.map(item => `
+          <div>
+            <label class="block text-xs font-extrabold text-slate-700 mb-1">${escapeHtml(item.label || "Thông tin bổ sung")}${item.required ? " *" : ""}</label>
+            <input type="text" data-custom-label-id="${escapeHtml(item.id)}" data-custom-label-name="${escapeHtml(item.label || "")}" data-custom-required="${item.required ? "1" : "0"}" placeholder="Nhập ${escapeHtml(item.label || "thông tin")}..." class="fb-custom-input w-full p-2.5 text-xs border border-slate-300 rounded-xl bg-white">
+          </div>
+        `).join("");
+      }
+    }
+
+    function updateFbConfig(key, val) {
+      if (!portalData.feedbackFieldConfig) portalData.feedbackFieldConfig = {};
+      portalData.feedbackFieldConfig[key] = val;
+      savePortalData();
+      applyFeedbackFieldConfigUI();
+    }
+
+    function submitFeedbackItem() {
+      if (!currentStudent) {
+        alert("🔒 Học sinh vui lòng đăng nhập Họ tên & Lớp để gửi ý kiến đóng góp!");
+        openStudentLoginModal();
+        return;
+      }
+      const cfg = portalData.feedbackFieldConfig || {};
+      const grade = document.getElementById("fbGradeSelect").value;
+      const chapter = document.getElementById("fbChapterSelect").value;
+      const lesson = document.getElementById("fbLessonSelect").value;
+      const content = document.getElementById("fbContentInput").value.trim();
+
+      if (cfg.requireGrade !== false && !grade) return alert(`Vui lòng chọn ${cfg.labelGrade || "Môn / khối"}!`);
+      if (cfg.requireChapter !== false && !chapter) return alert(`Vui lòng chọn ${cfg.labelChapter || "Chương"}!`);
+      if (cfg.requireLesson !== false && !lesson) return alert(`Vui lòng chọn ${cfg.labelLesson || "Bài / chất"}!`);
+      if (cfg.requireContent !== false && !content) return alert(`Vui lòng nhập ${cfg.labelContent || "Nội dung góp ý / câu hỏi"}!`);
+      const extraParts = [];
+      let missingCustom = "";
+      document.querySelectorAll(".fb-custom-input").forEach(inp => {
+        const req = inp.getAttribute("data-custom-required") === "1";
+        const lbl = inp.getAttribute("data-custom-label-name") || "Nhãn bổ sung";
+        const v = inp.value.trim();
+        if (req && !v && !missingCustom) missingCustom = lbl;
+        if (v) extraParts.push(`${lbl}: ${v}`);
+      });
+      if (missingCustom) return alert(`Vui lòng nhập ${missingCustom}!`);
+      const finalContent = extraParts.length ? `${content}
+[${extraParts.join(" | ")}]` : content;
+
+      const newFbObj = {
+        id: "fb_" + Date.now(),
+        grade,
+        chapter,
+        lesson,
+        studentName: currentStudent ? `${currentStudent.name} (${currentStudent.className})` : "Giáo viên",
+        createdAt: new Date().toLocaleString("vi-VN"),
+        content: finalContent,
+        attachment: pendingFbAttachment,
+        reactions: { heart: 0, like: 0, unlike: 0 },
+        reply: "",
+        replyReactions: { heart: 0, like: 0, unlike: 0 }
+      };
+      portalData.feedbacks.unshift(newFbObj);
+      savePortalData();
+      pushSingleFeedbackToCloud(newFbObj);
+      document.getElementById("fbContentInput").value = "";
+      clearFbAttachment();
+      renderFeedbacks();
+    }
+
+    function reactFeedback(fbIdx, targetKey, reactionType) {
+      const fb = portalData.feedbacks[fbIdx];
+      if (!fb) return;
+      if (!fb[targetKey]) fb[targetKey] = { heart: 0, like: 0, unlike: 0 };
+      fb[targetKey][reactionType] = (fb[targetKey][reactionType] || 0) + 1;
+      savePortalData();
+      renderFeedbacks();
+    }
+
+    function verifyPinInlinePrompt() {
+      const entered = prompt("🔐 Nhập mã PIN quản trị giáo viên để thực hiện:");
+      if (entered === null) return false;
+      if (entered.trim() !== getTeacherPin()) {
+        alert("❌ Mã PIN không chính xác!");
+        return false;
+      }
+      return true;
+    }
+
+    function directTeacherReplyFeedback(fbIdx) {
+      const fb = portalData.feedbacks[fbIdx];
+      if (!fb) return;
+      if (!verifyPinInlinePrompt()) return;
+      const replyText = prompt("Nhập nội dung phản hồi của giáo viên:", fb.reply || "");
+      if (replyText === null) return;
+      fb.reply = replyText.trim();
+      if (!fb.replyReactions) fb.replyReactions = { heart: 0, like: 0, unlike: 0 };
+      savePortalData();
+      renderFeedbacks();
+    }
+
+    function directTeacherDeleteFeedback(fbIdx) {
+      const fb = portalData.feedbacks[fbIdx];
+      if (!fb) return;
+      if (!verifyPinInlinePrompt()) return;
+      if (!confirm("Bạn có chắc muốn xóa ý kiến này?")) return;
+      portalData.feedbacks.splice(fbIdx, 1);
+      savePortalData();
+      renderFeedbacks();
+    }
+
+    function renderFeedbacks() {
+      const list = portalData.feedbacks || [];
+      document.getElementById("fbCountLabel").innerText = list.length;
+      document.getElementById("feedbackListContainer").innerHTML = list.map((fb, idx) => {
+        const r = fb.reactions || { heart: 0, like: 0, unlike: 0 };
+        const rr = fb.replyReactions || { heart: 0, like: 0, unlike: 0 };
+        let attachHtml = "";
+        if (fb.attachment) {
+          if (fb.attachment.kind === "image") {
+            attachHtml = `<img src="${fb.attachment.dataUrl}" alt="Ảnh đính kèm" class="max-h-56 rounded-xl border border-slate-200 bg-white mt-2">`;
+          } else {
+            attachHtml = `
+              <a href="${fb.attachment.dataUrl}" download="${escapeHtml(fb.attachment.name || 'tep_dinh_kem')}" class="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold">
+                <span>📎</span><span>Tải tệp đính kèm: ${escapeHtml(fb.attachment.name)}</span>
+              </a>
+            `;
+          }
+        }
+
+        return `
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+            <div class="font-extrabold text-sky-800">
+              Hóa học ${escapeHtml(fb.grade)} • ${escapeHtml(fb.chapter)} • ${escapeHtml(fb.lesson)}
+              <span class="text-slate-500 font-normal">• ${escapeHtml(fb.studentName || "Học sinh")} • ${escapeHtml(fb.createdAt)}</span>
+            </div>
+            <p class="text-slate-800 font-medium whitespace-pre-line">${escapeHtml(fb.content)}</p>
+            ${attachHtml}
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="reactFeedback(${idx}, 'reactions', 'heart')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:bg-rose-50 font-bold">❤️ ${r.heart || 0}</button>
+              <button onclick="reactFeedback(${idx}, 'reactions', 'like')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:bg-sky-50 font-bold">👍 ${r.like || 0}</button>
+              <button onclick="reactFeedback(${idx}, 'reactions', 'unlike')" class="px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:bg-slate-100 font-bold">👎 ${r.unlike || 0}</button>
+            </div>
+
+            ${fb.reply ? `
+              <div class="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-950 space-y-2">
+                <div><b>GV Phản hồi:</b> ${escapeHtml(fb.reply)}</div>
+                <div class="flex items-center gap-2">
+                  <button onclick="reactFeedback(${idx}, 'replyReactions', 'heart')" class="px-2.5 py-1 rounded-full bg-white border border-sky-200 hover:bg-rose-50 font-bold">❤️ ${rr.heart || 0}</button>
+                  <button onclick="reactFeedback(${idx}, 'replyReactions', 'like')" class="px-2.5 py-1 rounded-full bg-white border border-sky-200 hover:bg-sky-100 font-bold">👍 ${rr.like || 0}</button>
+                  <button onclick="reactFeedback(${idx}, 'replyReactions', 'unlike')" class="px-2.5 py-1 rounded-full bg-white border border-sky-200 hover:bg-slate-100 font-bold">👎 ${rr.unlike || 0}</button>
+                </div>
+              </div>
+            ` : ''}
+
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80">
+              <button type="button" onclick="directTeacherReplyFeedback(${idx})" class="px-3 py-1 rounded-lg bg-cyan-50 hover:bg-cyan-100 text-cyan-900 border border-cyan-200 font-extrabold">
+                💬 Phản hồi (Mã PIN)
+              </button>
+              <button type="button" onclick="directTeacherDeleteFeedback(${idx})" class="px-3 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold">
+                🗑️ Xóa (Mã PIN)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function exportFeedbackToExcel() {
+      const list = portalData.feedbacks || [];
+      if (!list.length) return alert("Chưa có ý kiến đóng góp nào để xuất!");
+      if (typeof XLSX === "undefined") return alert("Thư viện Excel đang tải, vui lòng thử lại!");
+      const rows = list.map((fb, i) => ({
+        "STT": i + 1,
+        "Khối": `Hóa học ${fb.grade}`,
+        "Chương": fb.chapter,
+        "Bài / Chất": fb.lesson,
+        "Người gửi": fb.studentName || "Học sinh",
+        "Thời gian": fb.createdAt,
+        "Nội dung góp ý": fb.content,
+        "Tệp đính kèm": fb.attachment ? fb.attachment.name : "Không có",
+        "Tim / Like / Unlike (Góp ý)": `${fb.reactions?.heart || 0} / ${fb.reactions?.like || 0} / ${fb.reactions?.unlike || 0}`,
+        "Phản hồi của GV": fb.reply || "",
+        "Tim / Like / Unlike (GV)": `${fb.replyReactions?.heart || 0} / ${fb.replyReactions?.like || 0} / ${fb.replyReactions?.unlike || 0}`
+      }));
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Y_Kien_Phan_Hoi");
+      XLSX.writeFile(wb, `Y_Kien_Phan_Hoi_Sac_Mau_Hoa_Hoc_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function exportFeedbackToWord() {
+      const list = portalData.feedbacks || [];
+      if (!list.length) return alert("Chưa có ý kiến đóng góp nào để xuất!");
+      const bodyHtml = list.map((fb, i) => `
+        <div style="margin-bottom:14px;padding:10px;border:1px solid #cbd5e1;">
+          <p><b>${i + 1}. Hóa học ${escapeHtml(fb.grade)} – ${escapeHtml(fb.chapter)} – ${escapeHtml(fb.lesson)}</b></p>
+          <p><i>Người gửi: ${escapeHtml(fb.studentName || "Học sinh")} | Thời gian: ${escapeHtml(fb.createdAt)}</i></p>
+          <p><b>Nội dung góp ý:</b> ${escapeHtml(fb.content)}</p>
+          ${fb.attachment ? `<p><b>Đính kèm:</b> ${escapeHtml(fb.attachment.name)}</p>` : ""}
+          <p><b>Phản hồi của GV:</b> ${escapeHtml(fb.reply || "Chưa phản hồi")}</p>
+        </div>
+      `).join("");
+      const docHtml = `<html><head><meta charset="utf-8"></head><body><h2>TỔNG HỢP Ý KIẾN - PHẢN HỒI SẮC MÀU HÓA HỌC</h2>${bodyHtml}</html>`;
+      const blob = new Blob(["\ufeff", docHtml], { type: "application/msword;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `Y_Kien_Phan_Hoi_Sac_Mau_Hoa_Hoc_${new Date().toISOString().slice(0, 10)}.doc`;
+      a.click();
+    }
+
+    // HỌC SINH & GIÁO VIÊN
+    function openStudentLoginModal() {
+      document.getElementById("stuNameInput").value = currentStudent?.name || "";
+      document.getElementById("stuClassInput").value = currentStudent?.className || "";
+      document.getElementById("studentLoginModal").classList.remove("hidden");
+    }
+    function normalizeForProfanityCheck(raw) {
+      let s = String(raw || "").toLowerCase();
+      const leetMap = {
+        "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t",
+        "@": "a", "$": "s", "!": "i", "+": "t"
+      };
+      s = s.split("").map(ch => leetMap[ch] || ch).join("");
+      s = s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d");
+      s = s.replace(/(.)\1{2,}/g, "$1$1");
+      return s;
+    }
+
+    function containsInappropriateName(rawName) {
+      const normalized = normalizeForProfanityCheck(rawName);
+      const cleanSpace = normalized.replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+      const tokens = cleanSpace ? cleanSpace.split(" ") : [];
+      const compact = cleanSpace.replace(/\s+/g, "");
+      const phraseHaystack = ` ${cleanSpace} `;
+
+      // Nhóm 1: Từ ngắn / dễ trùng tên sạch -> Khớp nguyên từ (Exact Word Match)
+      const exactBlockedWords = [
+        "tre", "trau", "suu", "nhi", "lay", "gato", "ahbp", "diss", "phot",
+        "lon", "heo", "ngu", "bs", "dick", "fuck", "shit", "dam",
+        "nung", "chich", "xoac", "phang", "simp", "wibu", "ntr", "keme", "dech",
+        "xam", "atsm", "ngao", "ham", "khung", "dien", "toang",
+        "dm", "dmm", "dcm", "dkm", "dml", "vl", "vcl", "vkl", "cc", "cl", "cmnr", "clgt",
+        "dit", "du", "deo", "buoi", "cak", "cac", "cut", "fck", "bitch", "asshole",
+        "stupid", "idiot", "occho", "cho", "dume", "duma", "ditme", "ditch", "pho", "bu"
+      ];
+
+      for (const bad of exactBlockedWords) {
+        if (tokens.includes(bad)) return true;
+      }
+
+      // Nhóm 2: Từ lóng / viết tắt đặc thù -> Bắt cả dạng tách chữ/khoảng trắng như "l o l", "lo l", "v c l", "d.m.m"
+      const compactAndTokenBlocked = [
+        "lol", "vcl", "vkl", "dmm", "dcm", "dkm", "dml", "clgt", "cmnr",
+        "wtf", "stfu", "fck", "bitch", "asshole", "occho", "ditme", "dume", "duma",
+        "cringe", "noob"
+      ];
+      for (const item of compactAndTokenBlocked) {
+        if (tokens.includes(item) || compact.includes(item)) return true;
+      }
+
+      // Nhóm 3: Cụm từ / từ ghép đặc trưng
+      const blockedPhrasesAndCompacts = [
+        "tre trau", "suu nhi", "banh beo", "ca sau", "anh hung ban phim", "boc phot",
+        "cot dien", "sao tre", "thung phi", "nam lun", "oc cho", "oc lon", "nao tan",
+        "nao ca vang", "nha que", "hai lua", "thao mai", "gia tran", "hai mat",
+        "du trend", "lam mau", "phong bat", "bu fame", "dao mo", "con giap thu 13",
+        "tra xanh", "vai chuong", "vai dan", "vai noi", "vai lon", "bo lao", "lao toet",
+        "mat day", "ha thien lon", "cho de", "suc vat", "ngu ngoc", "bien thai",
+        "mlem mlem", "xep hinh", "cam sung", "sugar baby", "sugar daddy", "fwb", "ons",
+        "simp lo", "simp chua", "tha thinh", "hentai", "ecchi", "ke me", "ke xac",
+        "xam xi", "xam lo", "ga mo", "ao tuong suc manh", "ngao da", "ngao ngo",
+        "do hoi", "than kinh", "xu ca na", "khau nghiep", "tao nghiep", "tu tu", "rach tay"
+      ];
+
+      for (const item of blockedPhrasesAndCompacts) {
+        const cleanItem = normalizeForProfanityCheck(item).replace(/[^a-z\s]/g, " ").replace(/\s+/g, " ").trim();
+        if (!cleanItem) continue;
+        if (phraseHaystack.includes(` ${cleanItem} `)) return true;
+        const compactItem = cleanItem.replace(/\s+/g, "");
+        if (compactItem.length >= 4 && compact.includes(compactItem)) return true;
+      }
+
+      // Kiểm tra tên giả / gõ phím bừa / thiếu họ tên đầy đủ
+      const words = String(rawName || "").trim().split(/\s+/).filter(Boolean);
+      if (words.length < 2) return "short";
+      const fakeExact = ["test", "abc", "xyz", "admin", "guest", "user", "khong biet", "chua biet", "abc xyz", "nguyen van a", "tran van a"];
+      if (fakeExact.includes(cleanSpace)) return "fake";
+      if (/^[a-z]{4,}$/i.test(compact) && !/[aeiouy]/i.test(compact)) return "mash";
+
+      return false;
+    }
+
+    function saveStudentLogin() {
+      const name = document.getElementById("stuNameInput").value.trim();
+      const className = document.getElementById("stuClassInput").value.trim();
+      if (!name || !className) return alert("Nhập đủ Họ tên và Lớp!");
+
+      const checkRes = containsInappropriateName(name);
+      if (checkRes === true) {
+        return alert("⚠️ Vui lòng nhập đúng Họ và tên thật của học sinh, không dùng từ ngữ không phù hợp!");
+      }
+      if (checkRes === "short") {
+        return alert("⚠️ Vui lòng nhập đầy đủ Họ và tên (ít nhất 2 tiếng, ví dụ: Trần Minh Anh).");
+      }
+      if (checkRes === "fake" || checkRes === "mash") {
+        return alert("⚠️ Vui lòng nhập đúng Họ và tên thật của bạn để lưu tiến độ học tập.");
+      }
+      currentStudent = { name, className, completedLessons: currentStudent?.completedLessons || [] };
+      localStorage.setItem(STUDENT_KEY, JSON.stringify(currentStudent));
+      recordStudentRoster();
+      closeModal("studentLoginModal");
+      syncStudentHeader();
+      renderGradeCurriculum(activeGrade);
+    }
+    function logoutStudent() {
+      currentStudent = null;
+      localStorage.removeItem(STUDENT_KEY);
+      syncStudentHeader();
+      navigateTo("home");
+    }
+    function syncStudentHeader() {
+      const box = document.getElementById("studentBadgeBox");
+      const btn = document.getElementById("btnOpenStudentLogin");
+      const gateBanner = document.getElementById("homeAuthGateBanner");
+      const lockBadges = document.querySelectorAll(".lock-badge");
+      const unlocked = canAccessProtectedPages();
+
+      document.querySelectorAll('#mainTopNav button[data-protected="1"]').forEach(navBtn => {
+        navBtn.disabled = !unlocked;
+        if (!unlocked) {
+          navBtn.classList.add("opacity-45", "cursor-not-allowed");
+          navBtn.title = "Vui lòng đăng nhập Học sinh hoặc Quản trị GV để mở mục này";
+        } else {
+          navBtn.classList.remove("opacity-45", "cursor-not-allowed");
+          navBtn.title = "";
+        }
+      });
+
+      if (currentStudent) {
+        box.classList.remove("hidden");
+        box.classList.add("flex");
+        document.getElementById("studentBadgeText").innerText = `${currentStudent.name} – ${currentStudent.className}`;
+        btn.classList.add("hidden");
+        gateBanner?.classList.add("hidden");
+        lockBadges.forEach(el => { el.innerText = "🔓"; });
+      } else {
+        box.classList.add("hidden");
+        box.classList.remove("flex");
+        btn.classList.remove("hidden");
+        if (isTeacherLoggedIn) {
+          gateBanner?.classList.add("hidden");
+        } else {
+          gateBanner?.classList.remove("hidden");
+        }
+        lockBadges.forEach(el => { el.innerText = unlocked ? "🔓" : "🔒"; });
+      }
+    }
+
+    function openTeacherLoginModal() {
+      if (isTeacherLoggedIn) return navigateTo("admin");
+      document.getElementById("teacherPinInput").value = "";
+      document.getElementById("teacherLoginModal").classList.remove("hidden");
+    }
+    function verifyTeacherPin() {
+      if (document.getElementById("teacherPinInput").value.trim() === getTeacherPin()) {
+        isTeacherLoggedIn = true;
+        closeModal("teacherLoginModal");
+        syncStudentHeader();
+        navigateTo("admin");
+      } else {
+        alert("Sai mật khẩu giáo viên!");
+      }
+    }
+    function logoutTeacher() {
+      if (hasUnsavedCloudChanges && (portalData.cloudSyncUrl || "").trim()) {
+        const proceed = confirm("⚠️ Bạn có thay đổi nội dung nhưng chưa bấm 'Lưu & Đẩy lên Cloud'. Bạn vẫn muốn thoát chế độ GV?");
+        if (!proceed) return;
+      }
+      hasUnsavedCloudChanges = false;
+      isTeacherLoggedIn = false;
+      syncStudentHeader();
+      navigateTo("home");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // MỤC 3 & 4: QUẢN TRỊ NỘI DUNG BÀI HỌC (ẢNH DÁN TRỰC TIẾP + NHIỀU LINK YOUTUBE/PHET/WEB) & GIẢI TRÍ CÓ ẢNH
+    let activeAdminSubTab = "g10";
+
+
+    function ensureContactItems() {
+      if (!Array.isArray(portalData.contactItems) || portalData.contactItems.length === 0) {
+        const c = portalData.contact || { phone: "0905041515", email: "dayhoatructuyen@gmail.com", zalo: "0905041515" };
+        portalData.contactItems = [
+          { id: "cnt_phone", label: "Điện thoại", icon: "📞", value: c.phone || "0905041515", hrefType: "tel", color: "text-blue-700" },
+          { id: "cnt_email", label: "Email", icon: "📩", value: c.email || "dayhoatructuyen@gmail.com", hrefType: "mailto", color: "text-teal-700" },
+          { id: "cnt_zalo", label: "Zalo", icon: "💬", value: c.zalo || "0905041515", hrefType: "zalo", color: "text-green-600" }
+        ];
+      }
+      return portalData.contactItems;
+    }
+
+    function renderContactFooter() {
+      const items = ensureContactItems();
+      const box = document.getElementById("footerContactBox");
+      if (!box) return;
+      box.innerHTML = items.map(it => {
+        const val = String(it.value || "").trim();
+        let href = "";
+        if (it.hrefType === "tel") href = `href="tel:${escapeHtml(val.replace(/\s+/g, ""))}"`;
+        else if (it.hrefType === "mailto") href = `href="mailto:${escapeHtml(val)}"`;
+        else if (it.hrefType === "zalo") href = `href="https://zalo.me/${escapeHtml(val.replace(/\D/g, ""))}" target="_blank" rel="noopener"`;
+        else if (val.startsWith("http://") || val.startsWith("https://")) href = `href="${escapeHtml(val)}" target="_blank" rel="noopener"`;
+
+        const textHtml = href
+          ? `<a ${href} class="hover:underline">${escapeHtml(val)}</a>`
+          : `<span>${escapeHtml(val)}</span>`;
+
+        return `
+          <div class="flex items-center gap-2 ${escapeHtml(it.color || "text-slate-800")}">
+            <span>${escapeHtml(it.label || "Liên hệ")}:</span>
+            <span>${escapeHtml(it.icon || "📌")}</span>
+            ${textHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function addContactItem() {
+      const items = ensureContactItems();
+      items.push({
+        id: "cnt_" + Date.now(),
+        label: "Mục liên hệ mới",
+        icon: "📌",
+        value: "",
+        hrefType: "text",
+        color: "text-slate-800"
+      });
+      savePortalData();
+      renderContactFooter();
+      renderAdminContactItems();
+    }
+
+    function deleteContactItem(idx) {
+      const items = ensureContactItems();
+      items.splice(idx, 1);
+      savePortalData();
+      renderContactFooter();
+      renderAdminContactItems();
+    }
+
+    function renderAdminContactItems() {
+      const items = ensureContactItems();
+      const wrap = document.getElementById("adminContactItemsEditor");
+      if (!wrap) return;
+      wrap.innerHTML = items.map((it, i) => `
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2 items-center">
+          <input type="text" value="${escapeHtml(it.label || "")}" placeholder="Tên nhãn (VD: Fanpage)" oninput="portalData.contactItems[${i}].label = this.value; savePortalData(); renderContactFooter();" class="p-2 border border-slate-300 rounded-xl bg-white font-bold">
+          <input type="text" value="${escapeHtml(it.icon || "")}" placeholder="Icon (VD: 🌐)" oninput="portalData.contactItems[${i}].icon = this.value; savePortalData(); renderContactFooter();" class="p-2 border border-slate-300 rounded-xl bg-white text-center">
+          <input type="text" value="${escapeHtml(it.value || "")}" placeholder="Nội dung / SĐT / Link..." oninput="portalData.contactItems[${i}].value = this.value; savePortalData(); renderContactFooter();" class="lg:col-span-2 p-2 border border-slate-300 rounded-xl bg-white font-semibold">
+          <select onchange="portalData.contactItems[${i}].hrefType = this.value; savePortalData(); renderContactFooter();" class="p-2 border border-slate-300 rounded-xl bg-white font-bold">
+            <option value="text" ${(it.hrefType === "text") ? "selected" : ""}>Văn bản / Link</option>
+            <option value="tel" ${(it.hrefType === "tel") ? "selected" : ""}>Số điện thoại</option>
+            <option value="mailto" ${(it.hrefType === "mailto") ? "selected" : ""}>Email</option>
+            <option value="zalo" ${(it.hrefType === "zalo") ? "selected" : ""}>Zalo</option>
+          </select>
+          <button type="button" onclick="deleteContactItem(${i})" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-extrabold">🗑️ Xóa</button>
+        </div>
+      `).join("");
+    }
+
+    async function uploadAdminGuideImage(event, gIdx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const imgRef = await uploadImageToDriveOrCompress(file, 1200, 0.86, file.name || `huong_dan_${Date.now()}.png`);
+      if (!imgRef) return;
+      portalData.guides[gIdx].imageUrl = imgRef;
+      savePortalData();
+      renderAdminGuide();
+    }
+
+    function pasteAdminGuideImage(event, gIdx) {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          event.preventDefault();
+          const file = items[i].getAsFile();
+          if (!file) return;
+          uploadImageToDriveOrCompress(file, 1200, 0.86, `dan_huong_dan_${Date.now()}.png`).then(imgRef => {
+            if (!imgRef) return;
+            portalData.guides[gIdx].imageUrl = imgRef;
+            savePortalData();
+            renderAdminGuide();
+          });
+          break;
+        }
+      }
+    }
+
+    function addCustomFeedbackLabel() {
+      portalData.feedbackCustomLabels = portalData.feedbackCustomLabels || [];
+      portalData.feedbackCustomLabels.push({
+        id: "lbl_" + Date.now(),
+        label: "Nhãn bổ sung (VD: Lớp / Nhóm)",
+        required: false
+      });
+      savePortalData();
+      renderAdminCustomFeedbackLabels();
+      applyFeedbackFieldConfigUI();
+    }
+
+    function deleteCustomFeedbackLabel(idx) {
+      portalData.feedbackCustomLabels = portalData.feedbackCustomLabels || [];
+      portalData.feedbackCustomLabels.splice(idx, 1);
+      savePortalData();
+      renderAdminCustomFeedbackLabels();
+      applyFeedbackFieldConfigUI();
+    }
+
+    function renderAdminCustomFeedbackLabels() {
+      const wrap = document.getElementById("admCustomFeedbackLabelsList");
+      if (!wrap) return;
+      const list = portalData.feedbackCustomLabels || [];
+      wrap.innerHTML = list.map((item, i) => `
+        <div class="flex flex-wrap items-center gap-2 bg-white p-2.5 rounded-xl border border-slate-200">
+          <input type="text" value="${escapeHtml(item.label || "")}" placeholder="Tên nhãn..." oninput="portalData.feedbackCustomLabels[${i}].label = this.value; savePortalData(); applyFeedbackFieldConfigUI();" class="flex-1 min-w-[180px] p-1.5 border border-slate-300 rounded font-bold">
+          <label class="flex items-center gap-1.5 font-semibold"><input type="checkbox" ${item.required ? "checked" : ""} onchange="portalData.feedbackCustomLabels[${i}].required = this.checked; savePortalData(); applyFeedbackFieldConfigUI();"> Bắt buộc nhập</label>
+          <button type="button" onclick="deleteCustomFeedbackLabel(${i})" class="px-2.5 py-1 rounded bg-rose-50 text-rose-700 font-bold">✕ Xóa nhãn</button>
+        </div>
+      `).join("");
+    }
+
+
+
+    function updateContactField(key, val) {
+      if (!portalData.contact) portalData.contact = { phone: "", email: "", zalo: "" };
+      portalData.contact[key] = val.trim();
+      savePortalData();
+      renderContactFooter();
+    }
+
+    function switchAdminSubTab(subKey) {
+      activeAdminSubTab = subKey;
+      renderCustomTabsUI();
+      const customKeys = getCustomGradeTabs().map(t => t.id);
+      const keys = ["g10", "g11", "g12", ...customKeys, "guide", "feedback", "games", "contact", "progress", "cloud", "home", "security"];
+      keys.forEach(k => {
+        const b = document.getElementById("admSubBtn_" + k);
+        if (b) {
+          b.className = k === subKey
+            ? "px-3.5 py-2 rounded-xl bg-cyan-600 text-white"
+            : "px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200";
+        }
+      });
+
+      ["curriculum", "guide", "feedback", "games", "contact", "progress", "cloud", "home", "security"].forEach(p => {
+        document.getElementById("admPanel_" + p)?.classList.add("hidden");
+      });
+
+      if (subKey === "g10" || subKey === "g11" || subKey === "g12" || customKeys.includes(subKey)) {
+        const gradeKey = (subKey === "g10" || subKey === "g11" || subKey === "g12") ? subKey.slice(1) : subKey;
+        document.getElementById("admGradeSelect").value = gradeKey;
+        document.getElementById("admCurriculumGradeHeading").innerText = `Đang sửa chương trình: ${getGradeTabLabel(gradeKey)}`;
+        const delTabBtn = document.getElementById("admDeleteCurrentCustomTabBtn");
+        if (delTabBtn) {
+          delTabBtn.classList.toggle("hidden", ["10", "11", "12"].includes(gradeKey));
+        }
+        document.getElementById("admPanel_curriculum").classList.remove("hidden");
+        renderAdminCurriculum();
+      } else {
+        document.getElementById("admPanel_" + subKey)?.classList.remove("hidden");
+        if (subKey === "guide") renderAdminGuide();
+        if (subKey === "feedback") {
+          const cfg = portalData.feedbackFieldConfig || {};
+          document.getElementById("cfgLblGrade").value = cfg.labelGrade || "Chọn môn / khối";
+          document.getElementById("cfgReqGrade").checked = cfg.requireGrade !== false;
+          document.getElementById("cfgLblChapter").value = cfg.labelChapter || "Chọn chương";
+          document.getElementById("cfgReqChapter").checked = cfg.requireChapter !== false;
+          document.getElementById("cfgLblLesson").value = cfg.labelLesson || "Chọn bài / chất";
+          document.getElementById("cfgReqLesson").checked = cfg.requireLesson !== false;
+          document.getElementById("cfgLblContent").value = cfg.labelContent || "Nội dung góp ý / câu hỏi";
+          document.getElementById("cfgReqContent").checked = cfg.requireContent !== false;
+          renderAdminCustomFeedbackLabels();
+          renderAdminFeedbacks();
+        }
+        if (subKey === "games") renderAdminGames();
+        if (subKey === "contact") {
+          renderAdminContactItems();
+        }
+        if (subKey === "progress") renderAdminStudentProgress();
+        if (subKey === "cloud") {
+          document.getElementById("admCloudUrlInput").value = portalData.cloudSyncUrl || "";
+        }
+        if (subKey === "home") syncAdminHomeTabUI();
+      }
+    }
+
+    function addGuideItem() {
+      portalData.guides = portalData.guides || [];
+      portalData.guides.push({ title: "Mục hướng dẫn mới", body: "Nhập nội dung hướng dẫn..." });
+      savePortalData();
+      renderAdminGuide();
+    }
+
+    function renderAdminGuide() {
+      document.getElementById("adminGuideEditor").innerHTML = (portalData.guides || []).map((g, i) => {
+        const imgSrc = normalizeImageUrl(g.imageUrl || "");
+        return `
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 text-xs">
+            <div class="flex justify-between gap-2">
+              <input type="text" value="${escapeHtml(g.title)}" oninput="portalData.guides[${i}].title = this.value; savePortalData();" class="flex-1 p-2 font-bold border border-slate-300 rounded-lg bg-white">
+              <button type="button" onclick="portalData.guides.splice(${i},1); savePortalData(); renderAdminGuide();" class="px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold">Xóa</button>
+            </div>
+            <textarea rows="2" oninput="portalData.guides[${i}].body = this.value; savePortalData();" class="w-full p-2 border border-slate-300 rounded-lg bg-white">${escapeHtml(g.body || "")}</textarea>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${escapeHtml(g.imageUrl && g.imageUrl.startsWith('data:') ? '[Đã dán/tải ảnh hướng dẫn]' : (g.imageUrl || ''))}"
+                placeholder="Dán (Ctrl+V) ảnh hướng dẫn hoặc dán link ảnh..."
+                onpaste="pasteAdminGuideImage(event, ${i})"
+                oninput="if(!this.value.startsWith('[')) { portalData.guides[${i}].imageUrl = this.value; savePortalData(); }"
+                class="flex-1 min-w-[200px] p-2 border border-amber-300 rounded-lg bg-white">
+              <label class="px-3 py-2 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold cursor-pointer">
+                🖼️ Thêm ảnh
+                <input type="file" accept="image/*" class="hidden" onchange="uploadAdminGuideImage(event, ${i})">
+              </label>
+              ${g.imageUrl ? `<button type="button" onclick="clearGuideImageItem(${i})" class="px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold">Xóa ảnh</button>` : ''}
+            </div>
+            ${imgSrc ? `<img src="${imgSrc}" alt="Ảnh hướng dẫn" class="max-h-36 rounded-lg border border-slate-200 bg-white">` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+
+    function changeTeacherPin() {
+      const oldPin = document.getElementById("admOldPinInput").value.trim();
+      const newPin = document.getElementById("admNewPinInput").value.trim();
+      const confirmPin = document.getElementById("admConfirmPinInput").value.trim();
+
+      if (oldPin !== getTeacherPin()) {
+        alert("❌ Mã PIN hiện tại không chính xác!");
+        return;
+      }
+      if (newPin.length < 4) {
+        alert("⚠️ Mã PIN mới cần có ít nhất 4 ký tự!");
+        return;
+      }
+      if (newPin !== confirmPin) {
+        alert("⚠️ Xác nhận mã PIN mới chưa khớp!");
+        return;
+      }
+
+      portalData.adminPin = newPin;
+      savePortalData();
+      document.getElementById("admOldPinInput").value = "";
+      document.getElementById("admNewPinInput").value = "";
+      document.getElementById("admConfirmPinInput").value = "";
+      alert("✅ Đã đổi mã PIN quản trị thành công! Hãy dùng mã PIN mới cho lần đăng nhập tiếp theo.");
+    }
+
+    function renderAdminAll() {
+      renderCustomTabsUI();
+      updateStatsUI();
+      renderContactFooter();
+      switchAdminSubTab(activeAdminSubTab);
+    }
+
+    async function saveCurriculumChangesNow(showNotice = false) {
+      savePortalData();
+      const url = (portalData.cloudSyncUrl || "").trim();
+      if (url) {
+        try {
+          await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: "savePortal", data: portalData })
+          });
+          hasUnsavedCloudChanges = false;
+          if (showNotice) alert("✅ Đã lưu thay đổi và đồng bộ lên Cloud thành công!");
+        } catch (err) {
+          if (showNotice) alert("✅ Đã lưu trên trình duyệt. (Chưa đẩy được lên Cloud: " + err.message + ")");
+        }
+      } else if (showNotice) {
+        alert("✅ Đã lưu thay đổi thành công trên trình duyệt!");
+      }
+    }
+
+    function addChapterToGrade() {
+      const gradeEl = document.getElementById("admGradeSelect");
+      const g = (gradeEl && gradeEl.value) ? gradeEl.value : "10";
+      portalData.curriculum[g] = portalData.curriculum[g] || [];
+      portalData.curriculum[g].push({
+        id: "ch_" + Date.now(),
+        title: "CHƯƠNG MỚI",
+        lessons: []
+      });
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    function addLessonToChapter(g, cIdx) {
+      portalData.curriculum[g][cIdx].lessons.push({
+        id: "ls_" + Date.now(),
+        title: "Bài học mới",
+        summary: "Tóm tắt kiến thức trọng tâm...",
+        imageUrl: "",
+        links: []
+      });
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    function addLinkToLesson(g, cIdx, lIdx) {
+      portalData.curriculum[g][cIdx].lessons[lIdx].links.push({ label: "Tài liệu / Video / PhET", type: "auto", url: "https://" });
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    async function uploadAdminLessonImage(event, g, cIdx, lIdx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const imgRef = await uploadImageToDriveOrCompress(file, 1280, 0.88, file.name || `bai_${Date.now()}.png`);
+      if (!imgRef) return;
+      portalData.curriculum[g][cIdx].lessons[lIdx].imageUrl = imgRef;
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    function pasteAdminLessonImage(event, g, cIdx, lIdx) {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          event.preventDefault();
+          const file = items[i].getAsFile();
+          if (!file) return;
+          uploadImageToDriveOrCompress(file, 1280, 0.88, `dan_bai_${Date.now()}.png`).then(imgRef => {
+            if (!imgRef) return;
+            portalData.curriculum[g][cIdx].lessons[lIdx].imageUrl = imgRef;
+            savePortalData();
+            renderAdminCurriculum();
+          });
+          break;
+        }
+      }
+    }
+
+    async function uploadAdminGameImage(event, gIdx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const imgRef = await uploadImageToDriveOrCompress(file, 960, 0.86, file.name || `game_${Date.now()}.png`);
+      if (!imgRef) return;
+      portalData.games[gIdx].imageUrl = imgRef;
+      savePortalData();
+      renderAdminGames();
+    }
+
+    function pasteAdminGameImage(event, gIdx) {
+      const items = event.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.indexOf("image") !== -1) {
+          event.preventDefault();
+          const file = items[i].getAsFile();
+          if (!file) return;
+          uploadImageToDriveOrCompress(file, 960, 0.86, `dan_game_${Date.now()}.png`).then(imgRef => {
+            if (!imgRef) return;
+            portalData.games[gIdx].imageUrl = imgRef;
+            savePortalData();
+            renderAdminGames();
+          });
+          break;
+        }
+      }
+    }
+
+    function updateChapterTitle(g, cIdx, val) {
+      portalData.curriculum[g][cIdx].title = val;
+      markTeacherCloudDirty();
+      savePortalData();
+    }
+
+    function deleteChapterItem(g, cIdx) {
+      portalData.curriculum[g].splice(cIdx, 1);
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    function updateLessonField(g, cIdx, lIdx, field, val) {
+      portalData.curriculum[g][cIdx].lessons[lIdx][field] = val;
+      markTeacherCloudDirty();
+      savePortalData();
+    }
+
+    function deleteLessonItem(g, cIdx, lIdx) {
+      portalData.curriculum[g][cIdx].lessons.splice(lIdx, 1);
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    async function clearLessonImageItem(g, cIdx, lIdx) {
+      const oldUrl = portalData.curriculum[g][cIdx].lessons[lIdx].imageUrl || "";
+      portalData.curriculum[g][cIdx].lessons[lIdx].imageUrl = "";
+      savePortalData();
+      renderAdminCurriculum();
+      await deleteImageFromDriveIfNeeded(oldUrl);
+    }
+
+    function updateLessonLinkField(g, cIdx, lIdx, lkIdx, field, val) {
+      portalData.curriculum[g][cIdx].lessons[lIdx].links[lkIdx][field] = val;
+      savePortalData();
+    }
+
+    function deleteLessonLinkItem(g, cIdx, lIdx, lkIdx) {
+      portalData.curriculum[g][cIdx].lessons[lIdx].links.splice(lkIdx, 1);
+      savePortalData();
+      renderAdminCurriculum();
+    }
+
+    function renderAdminCurriculum() {
+      const gradeEl = document.getElementById("admGradeSelect");
+      const g = (gradeEl && gradeEl.value) ? gradeEl.value : "10";
+      if (!portalData.curriculum || !Array.isArray(portalData.curriculum[g]) || portalData.curriculum[g].length === 0) {
+        portalData.curriculum = portalData.curriculum || {};
+        portalData.curriculum[g] = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA.curriculum[g] || []));
+        savePortalData();
+      }
+      const chapters = portalData.curriculum[g] || [];
+      const container = document.getElementById("adminChaptersEditor");
+      container.innerHTML = "";
+
+      chapters.forEach((ch, cIdx) => {
+        const chCard = document.createElement("div");
+        chCard.className = "p-4 rounded-2xl bg-slate-50 border border-slate-300 space-y-3";
+
+        const chHeader = document.createElement("div");
+        chHeader.className = "flex flex-wrap items-center justify-between gap-2";
+
+        const chInput = document.createElement("input");
+        chInput.type = "text";
+        chInput.value = ch.title || "";
+        chInput.className = "flex-1 min-w-[220px] p-2 text-xs font-black border border-slate-300 rounded-xl bg-white";
+        chInput.addEventListener("input", (e) => updateChapterTitle(g, cIdx, e.target.value));
+
+        const chActions = document.createElement("div");
+        chActions.className = "flex gap-2";
+
+        const addLsBtn = document.createElement("button");
+        addLsBtn.type = "button";
+        addLsBtn.className = "px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold";
+        addLsBtn.textContent = "+ Thêm bài học";
+        addLsBtn.addEventListener("click", () => addLessonToChapter(g, cIdx));
+
+        const delChBtn = document.createElement("button");
+        delChBtn.type = "button";
+        delChBtn.className = "px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-bold";
+        delChBtn.textContent = "Xóa chương";
+        delChBtn.addEventListener("click", () => deleteChapterItem(g, cIdx));
+
+        chActions.appendChild(addLsBtn);
+        chActions.appendChild(delChBtn);
+        chHeader.appendChild(chInput);
+        chHeader.appendChild(chActions);
+        chCard.appendChild(chHeader);
+
+        const lessonsWrap = document.createElement("div");
+        lessonsWrap.className = "space-y-3";
+
+        (ch.lessons || []).forEach((ls, lIdx) => {
+          const lsCard = document.createElement("div");
+          lsCard.className = "p-4 rounded-xl bg-white border border-slate-200 space-y-3 text-xs";
+
+          const topRow = document.createElement("div");
+          topRow.className = "flex justify-between items-center gap-2";
+
+          const titleInput = document.createElement("input");
+          titleInput.type = "text";
+          titleInput.value = ls.title || "";
+          titleInput.placeholder = "Tên bài học...";
+          titleInput.className = "flex-1 p-2 font-bold border border-slate-300 rounded-lg";
+          titleInput.addEventListener("input", (e) => updateLessonField(g, cIdx, lIdx, "title", e.target.value));
+
+          const delLsBtn = document.createElement("button");
+          delLsBtn.type = "button";
+          delLsBtn.className = "px-2.5 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-bold";
+          delLsBtn.textContent = "Xóa bài";
+          delLsBtn.addEventListener("click", () => deleteLessonItem(g, cIdx, lIdx));
+
+          topRow.appendChild(titleInput);
+          topRow.appendChild(delLsBtn);
+
+          const sumTa = document.createElement("textarea");
+          sumTa.rows = 2;
+          sumTa.placeholder = "Tóm tắt kiến thức...";
+          sumTa.className = "w-full p-2 border border-slate-300 rounded-lg";
+          sumTa.value = ls.summary || "";
+          sumTa.addEventListener("input", (e) => updateLessonField(g, cIdx, lIdx, "summary", e.target.value));
+
+          // Ô 1: Khối up ảnh riêng
+          const imgBox = document.createElement("div");
+          imgBox.className = "p-3 rounded-xl bg-teal-50/60 border border-teal-200 space-y-2";
+          imgBox.innerHTML = `<div class="font-extrabold text-teal-900">🖼️ Hình ảnh minh họa bài học (Dán trực tiếp Ctrl+V, chọn file hoặc dán link Drive):</div>`;
+
+          const imgControls = document.createElement("div");
+          imgControls.className = "flex flex-wrap items-center gap-2";
+
+          const imgInput = document.createElement("input");
+          imgInput.type = "text";
+          imgInput.value = (ls.imageUrl && ls.imageUrl.startsWith("data:")) ? "[Đã dán/tải ảnh trực tiếp]" : (ls.imageUrl || "");
+          imgInput.placeholder = "Bấm vào đây rồi nhấn Ctrl+V để dán ảnh chụp màn hình, hoặc dán link ảnh...";
+          imgInput.className = "flex-1 min-w-[220px] p-2 border border-teal-300 rounded-lg bg-white";
+          imgInput.addEventListener("paste", (e) => pasteAdminLessonImage(e, g, cIdx, lIdx));
+          imgInput.addEventListener("input", (e) => {
+            if (!e.target.value.startsWith("[")) {
+              updateLessonField(g, cIdx, lIdx, "imageUrl", e.target.value);
+            }
+          });
+
+          const fileLabel = document.createElement("label");
+          fileLabel.className = "px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-bold cursor-pointer";
+          fileLabel.textContent = "📁 Chọn ảnh";
+          const fileInput = document.createElement("input");
+          fileInput.type = "file";
+          fileInput.accept = "image/*";
+          fileInput.className = "hidden";
+          fileInput.addEventListener("change", (e) => uploadAdminLessonImage(e, g, cIdx, lIdx));
+          fileLabel.appendChild(fileInput);
+
+          imgControls.appendChild(imgInput);
+          imgControls.appendChild(fileLabel);
+
+          if (ls.imageUrl) {
+            const clrImgBtn = document.createElement("button");
+            clrImgBtn.type = "button";
+            clrImgBtn.className = "px-2.5 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold";
+            clrImgBtn.textContent = "Xóa ảnh";
+            clrImgBtn.addEventListener("click", () => clearLessonImageItem(g, cIdx, lIdx));
+            imgControls.appendChild(clrImgBtn);
+          }
+
+          imgBox.appendChild(imgControls);
+          if (ls.imageUrl) {
+            const previewImg = document.createElement("img");
+            previewImg.src = normalizeImageUrl(ls.imageUrl);
+            previewImg.alt = "Xem trước";
+            previewImg.className = "max-h-36 rounded-lg border border-slate-200 bg-white";
+            imgBox.appendChild(previewImg);
+          }
+
+          // Ô 2: Khối gắn nhiều link riêng
+          const linksBox = document.createElement("div");
+          linksBox.className = "p-3 rounded-xl bg-sky-50/60 border border-sky-200 space-y-2";
+
+          const linksHeader = document.createElement("div");
+          linksHeader.className = "flex items-center justify-between";
+          const linksTitle = document.createElement("span");
+          linksTitle.className = "font-extrabold text-sky-900";
+          linksTitle.textContent = "🔗 Danh sách liên kết học tập (YouTube, thí nghiệm ảo PhET, phiếu luyện tập...):";
+
+          const addLinkBtn = document.createElement("button");
+          addLinkBtn.type = "button";
+          addLinkBtn.className = "px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold";
+          addLinkBtn.textContent = "+ Thêm link";
+          addLinkBtn.addEventListener("click", () => addLinkToLesson(g, cIdx, lIdx));
+
+          linksHeader.appendChild(linksTitle);
+          linksHeader.appendChild(addLinkBtn);
+          linksBox.appendChild(linksHeader);
+
+          const lsLinks = ls.links || [];
+          if (lsLinks.length === 0) {
+            const emptyHint = document.createElement("div");
+            emptyHint.className = "text-[11px] text-slate-400 italic";
+            emptyHint.textContent = 'Chưa có link nào. Bấm "+ Thêm link" để gắn nhiều liên kết.';
+            linksBox.appendChild(emptyHint);
+          } else {
+            lsLinks.forEach((lk, lkIdx) => {
+              const row = document.createElement("div");
+              row.className = "flex flex-wrap gap-2 items-center bg-white p-2 rounded-lg border border-sky-200";
+
+              const typeSel = document.createElement("select");
+              typeSel.className = "p-1.5 border border-slate-300 rounded-lg font-bold";
+              [
+                ["auto", "Tự nhận diện"],
+                ["youtube", "🎬 YouTube"],
+                ["phet", "🔬 Mô phỏng PhET"],
+                ["link", "🌐 Web / Phiếu bài tập"]
+              ].forEach(([val, txt]) => {
+                const opt = document.createElement("option");
+                opt.value = val;
+                opt.textContent = txt;
+                if ((lk.type || "auto") === val) opt.selected = true;
+                typeSel.appendChild(opt);
+              });
+              typeSel.addEventListener("change", (e) => updateLessonLinkField(g, cIdx, lIdx, lkIdx, "type", e.target.value));
+
+              const lblInp = document.createElement("input");
+              lblInp.type = "text";
+              lblInp.value = lk.label || "";
+              lblInp.placeholder = "Tên hiển thị link";
+              lblInp.className = "w-44 p-1.5 border border-slate-300 rounded-lg font-semibold";
+              lblInp.addEventListener("input", (e) => updateLessonLinkField(g, cIdx, lIdx, lkIdx, "label", e.target.value));
+
+              const urlInp = document.createElement("input");
+              urlInp.type = "text";
+              urlInp.value = lk.url || "";
+              urlInp.placeholder = "https://...";
+              urlInp.className = "flex-1 min-w-[180px] p-1.5 border border-slate-300 rounded-lg";
+              urlInp.addEventListener("input", (e) => updateLessonLinkField(g, cIdx, lIdx, lkIdx, "url", e.target.value));
+
+              const rmLinkBtn = document.createElement("button");
+              rmLinkBtn.type = "button";
+              rmLinkBtn.className = "px-2 py-1 rounded bg-rose-50 text-rose-600 font-bold";
+              rmLinkBtn.title = "Xóa link này";
+              rmLinkBtn.textContent = "✕ Xóa";
+              rmLinkBtn.addEventListener("click", () => deleteLessonLinkItem(g, cIdx, lIdx, lkIdx));
+
+              row.appendChild(typeSel);
+              row.appendChild(lblInp);
+              row.appendChild(urlInp);
+              row.appendChild(rmLinkBtn);
+              linksBox.appendChild(row);
+            });
+          }
+
+          lsCard.appendChild(topRow);
+          lsCard.appendChild(sumTa);
+          lsCard.appendChild(imgBox);
+          lsCard.appendChild(linksBox);
+          lessonsWrap.appendChild(lsCard);
+        });
+
+        chCard.appendChild(lessonsWrap);
+        container.appendChild(chCard);
+      });
+    }
+
+    function addGameItem() {
+      portalData.games.push({ title: "Trò chơi / Mô phỏng mới", desc: "Mô tả ngắn...", imageUrl: "", url: "" });
+      savePortalData();
+      renderAdminGames();
+    }
+
+
+    async function clearGameImageItem(gIdx) {
+      if (!portalData.games || !portalData.games[gIdx]) return;
+      const oldUrl = portalData.games[gIdx].imageUrl || "";
+      portalData.games[gIdx].imageUrl = "";
+      savePortalData();
+      renderAdminGames();
+      await deleteImageFromDriveIfNeeded(oldUrl);
+    }
+
+    async function clearGuideImageItem(gIdx) {
+      if (!portalData.guides || !portalData.guides[gIdx]) return;
+      const oldUrl = portalData.guides[gIdx].imageUrl || "";
+      portalData.guides[gIdx].imageUrl = "";
+      savePortalData();
+      renderAdminGuide();
+      await deleteImageFromDriveIfNeeded(oldUrl);
+    }
+
+    function renderAdminGames() {
+      document.getElementById("adminGamesEditor").innerHTML = (portalData.games || []).map((gm, i) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <input type="text" value="${escapeHtml(gm.title)}" placeholder="Tên trò chơi..." oninput="portalData.games[${i}].title = this.value; savePortalData();" class="w-full p-2 font-bold border border-slate-300 rounded-lg bg-white">
+          <input type="text" value="${escapeHtml(gm.url)}" placeholder="Dán link trò chơi..." oninput="portalData.games[${i}].url = this.value; savePortalData();" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" value="${escapeHtml(gm.imageUrl && gm.imageUrl.startsWith('data:') ? '[Đã tải/dán ảnh trò chơi]' : (gm.imageUrl || ''))}"
+              placeholder="Dán (Ctrl+V) ảnh bìa trò chơi hoặc link ảnh..."
+              onpaste="pasteAdminGameImage(event, ${i})"
+              oninput="if(!this.value.startsWith('[')) { portalData.games[${i}].imageUrl = this.value; savePortalData(); }"
+              class="flex-1 min-w-[160px] p-2 border border-slate-300 rounded-lg bg-white">
+            <label class="px-2.5 py-2 rounded-lg bg-purple-600 text-white font-bold cursor-pointer">
+              🖼️ Ảnh
+              <input type="file" accept="image/*" class="hidden" onchange="uploadAdminGameImage(event, ${i})">
+            </label>
+            ${gm.imageUrl ? `<button onclick="clearGameImageItem(${i})" class="px-2 py-2 rounded-lg bg-rose-100 text-rose-700 font-bold">✕</button>` : ''}
+          </div>
+          ${gm.imageUrl ? `<img src="${normalizeImageUrl(gm.imageUrl)}" alt="Ảnh game" class="h-24 rounded-lg border border-slate-200 object-cover bg-white">` : ''}
+          <input type="text" value="${escapeHtml(gm.desc)}" placeholder="Mô tả trò chơi..." oninput="portalData.games[${i}].desc = this.value; savePortalData();" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+          <button onclick="portalData.games.splice(${i},1); savePortalData(); renderAdminGames();" class="text-rose-600 font-bold">Xóa mục</button>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminFeedbacks() {
+      document.getElementById("adminFeedbackEditor").innerHTML = (portalData.feedbacks || []).map((fb, i) => `
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+          <div class="font-bold text-slate-800">Hóa ${escapeHtml(fb.grade)} • ${escapeHtml(fb.lesson)} (${escapeHtml(fb.studentName || "Học sinh")}): ${escapeHtml(fb.content)}</div>
+          <input type="text" value="${escapeHtml(fb.reply || "")}" placeholder="Nhập phản hồi của giáo viên..." oninput="portalData.feedbacks[${i}].reply = this.value; savePortalData();" class="w-full p-2 border border-slate-300 rounded-lg bg-white">
+        </div>
+      `).join("");
+    }
+
+    function resetToFullDefaultCurriculum() {
+      if (!confirm("Nạp lại đầy đủ mục lục chương – bài chuẩn của cả 3 khối 10, 11, 12? (Các liên kết/ảnh bạn đã gắn thêm trước đó sẽ được đặt lại theo danh mục chuẩn)")) return;
+      portalData.curriculum = JSON.parse(JSON.stringify(DEFAULT_PORTAL_DATA.curriculum));
+      savePortalData();
+      renderAdminAll();
+      alert("✅ Đã nạp đầy đủ 7 chương Hóa 10, 6 chương Hóa 11 và 8 chương Hóa 12!");
+    }
+
+    function exportLibraryJson() {
+      const blob = new Blob([JSON.stringify(portalData, null, 2)], { type: "application/json;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Sac_Mau_Hoa_Hoc_Du_Lieu.json";
+      a.click();
+    }
+
+    function importLibraryJson(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          portalData = JSON.parse(e.target.result);
+          savePortalData();
+          alert("Đã khôi phục dữ liệu thành công!");
+          renderAdminAll();
+        } catch (err) {
+          alert("File JSON không hợp lệ: " + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    loadPortalData();
+    enforceDomainLock();
+    pullCloudDataNow(false);
+    applyFeedbackFieldConfigUI();
+    renderContactFooter();
+    syncStudentHeader();
+    updateStatsUI();
+    navigateTo("home");
+  </script>
+  <!-- BẢNG KÝ HIỆU HÓA HỌC NHANH -->
+  <div id="chemPaletteBox" class="fixed z-50 flex flex-col items-end safe-chem-fab">
+    <div id="chemPalettePanel" class="hidden mb-2 w-[min(19rem,calc(100vw-2rem))] sm:w-80 bg-white/95 backdrop-blur rounded-2xl shadow-2xl border-2 border-cyan-500 p-3 space-y-2">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-1.5">
+        <span class="text-xs font-black text-slate-900">🧪 Chèn Ký Hiệu Hóa Học</span>
+        <button type="button" onclick="toggleChemPalette()" class="text-xs font-bold text-slate-400 hover:text-slate-700 px-1">✕</button>
+      </div>
+      <div id="chemSymbolsGrid" class="grid grid-cols-7 gap-1"></div>
+      <div class="flex items-center justify-between pt-1 border-t border-slate-100 text-[10px] text-slate-500">
+        <span>Chạm ô nhập trước rồi bấm ký hiệu</span>
+        <button type="button" onclick="autoSubscriptInput()" class="px-2 py-1 bg-amber-100 text-amber-900 rounded font-bold hover:bg-amber-200">H2O → H₂O</button>
+      </div>
+    </div>
+    <button type="button" onclick="toggleChemPalette()" class="px-3.5 py-2.5 rounded-full bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white text-xs font-extrabold shadow-lg border-2 border-white flex items-center gap-1.5">
+      <span>🧪</span><span>Ký hiệu Hóa học</span>
+    </button>
+  </div>
+
+
+</body>
